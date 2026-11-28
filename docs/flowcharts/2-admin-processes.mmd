@@ -1,0 +1,36 @@
+flowchart TD
+  login(["Owner logs in"]) --> role{"Account role is admin?"}
+  role -->|No| deny["Sent to home page, admin pages refuse access"]
+  role -->|Yes| dash["Admin Dashboard"]
+  dash --> cards["Summary: sales this month, pending orders, to fulfil, low stock"]
+  dash --> table["Orders table, latest first, filter by status"]
+  table --> row["Click a row to expand it"]
+  row --> info["Items, qty, buyer's notes, fulfillment, address, payment ref"]
+  info --> paid{"Payment checked?"}
+  paid -->|E-wallet ref not found| hold["Keep Pending or cancel the order"]
+  paid -->|Ref matches, or Cash on Pickup| nextbtn["Button shows only the next valid status"]
+  nextbtn --> rule{"Server: transition allowed?"}
+  rule -->|No| reject["Error message, status unchanged"]
+  rule -->|Yes| save["Status saved, change logged with time and admin"]
+  save --> customer["Customer sees it in My Orders"]
+  dash --> inv["Inventory page"]
+  inv --> plist["Product list with stock per product"]
+  plist --> add["Add product: name, category, price, stock, description, photo, fixed-amount QR"]
+  plist --> edit["Edit product info or adjust stock"]
+  plist --> del{"Product has past orders?"}
+  del -->|Yes| archive["Archive: hidden from shop, order history kept"]
+  del -->|No| hard["Delete after on-page confirmation"]
+  add --> v{"Inputs valid?"}
+  edit --> v
+  edit --> qrclear["Price changed without a new QR: old QR removed"]
+  v -->|No| verr["Field errors shown, inputs kept"]
+  v -->|Yes| vsave["Saved, success message"]
+  inv --> cats["Categories: add, rename, delete"]
+  dash --> sales["Sales Report page"]
+  sales --> q["Completed orders from the last 30 days"]
+  q --> chart["Graph: sales per day"]
+  q --> total["Total earned, shown beside the graph"]
+  dash --> cust["Customers page: list, view orders, deactivate"]
+  dash --> out(["Logout"])
+  classDef suggested stroke-dasharray: 6 4
+  class cats,cust,hold,archive suggested

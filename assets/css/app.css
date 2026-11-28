@@ -1,0 +1,97 @@
+/*
+ * Base styles. Owner: front-end.
+ * TODO(front-end): replace the token values with the palette from the docs, then style each page from the Canva mock-ups.
+ * Keep class names used by PHP views (flash, field-error, button, product-card, etc.) or rename them in the views too.
+ */
+:root {
+    --color-bg: #fbf8f6;
+    --color-surface: #ffffff;
+    --color-text: #2b2228;
+    --color-muted: #6f646b;
+    --color-primary: #b0507a;
+    --color-primary-text: #ffffff;
+    --color-border: #e8dfe3;
+    --color-success: #2f7d4f;
+    --color-error: #b3261e;
+    --color-info: #2f5d8a;
+    --radius: 10px;
+    --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); background: var(--color-bg); color: var(--color-text); line-height: 1.5; }
+img { max-width: 100%; display: block; }
+a { color: var(--color-primary); }
+h1, h2, h3 { line-height: 1.2; }
+
+.container { width: min(1120px, 100% - 32px); margin-inline: auto; }
+.page { padding-block: 24px 48px; min-height: 60vh; }
+.muted { color: var(--color-muted); }
+
+/* Header */
+.site-header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+.brand { font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--color-text); }
+.main-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.main-nav a { text-decoration: none; color: var(--color-text); }
+.badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--color-primary); color: var(--color-primary-text); font-size: 0.75rem; text-align: center; }
+.inline-form { display: inline; margin: 0; }
+.site-footer { border-top: 1px solid var(--color-border); padding-block: 20px; color: var(--color-muted); font-size: 0.9rem; }
+
+/* Buttons */
+.button { display: inline-block; padding: 10px 18px; border: 0; border-radius: var(--radius); background: var(--color-primary); color: var(--color-primary-text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.button:hover { filter: brightness(0.95); }
+.button-small { padding: 6px 12px; font-size: 0.9rem; }
+.button-secondary { background: transparent; color: var(--color-primary); border: 1px solid var(--color-primary); }
+.button-danger { background: var(--color-error); }
+.link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--color-text); cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* Forms */
+label { display: block; font-weight: 600; margin: 14px 0 6px; }
+input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; font: inherit; background: var(--color-surface); }
+textarea { min-height: 90px; }
+form .button { margin-top: 18px; }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 16px; }
+.field-error { color: var(--color-error); font-size: 0.875rem; margin: 4px 0 0; }
+
+/* Flash messages */
+.flash { padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; border: 1px solid; }
+.flash-success { color: var(--color-success); border-color: currentColor; background: #eef7f1; }
+.flash-error { color: var(--color-error); border-color: currentColor; background: #fbeeed; }
+.flash-info { color: var(--color-info); border-color: currentColor; background: #edf3f9; }
+
+/* Auth */
+.auth-card { max-width: 440px; margin: 24px auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 24px; }
+.auth-card h1 { margin-top: 0; }
+
+/* Products */
+.hero { padding-block: 32px; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.product-card { display: grid; gap: 6px; padding: 12px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); text-decoration: none; color: var(--color-text); }
+.product-card img { aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--color-border); }
+.product-name { font-weight: 600; }
+.product-price { color: var(--color-primary); font-weight: 700; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--color-surface); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
+
+/* Errors */
+.error-page { text-align: center; padding-block: 48px; }
+.error-code { font-size: 3rem; font-weight: 700; color: var(--color-primary); margin: 0; }
+
+/* Admin */
+.admin-shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.admin-nav { background: var(--color-surface); border-right: 1px solid var(--color-border); padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; }
+.admin-nav nav { display: grid; gap: 4px; }
+.admin-nav nav a { padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--color-text); }
+.admin-nav nav a[aria-current="page"] { background: var(--color-primary); color: var(--color-primary-text); }
+.admin-nav-foot { margin-top: auto; display: grid; gap: 8px; }
+.admin-main { padding: 24px; min-width: 0; }
+@media (max-width: 760px) {
+    .admin-shell { grid-template-columns: 1fr; }
+    .admin-nav { border-right: 0; border-bottom: 1px solid var(--color-border); }
+    .admin-nav nav { grid-auto-flow: column; overflow-x: auto; }
+}

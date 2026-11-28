@@ -1,0 +1,43 @@
+flowchart TD
+  start(["Visitor opens the site"]) --> home["Home: intro, mascot, best sellers, testimonials"]
+  home -->|See Products button| catalog["Products page: all product cards"]
+  home -->|Search bar| catalog
+  home -->|Scroll to Best Sellers| card
+  catalog --> filter["Category bar, search, sort dropdown"]
+  filter --> catalog
+  catalog --> card["Click a product card"]
+  card --> details["Product details: image, description, price, qty, buyer's note"]
+  details -->|Add to Cart| addcart{"Logged in?"}
+  addcart -->|No| guestcart["Saved to PHP session cart, +1"]
+  addcart -->|Yes| dbcart["Saved to cart_items table, +1"]
+  guestcart --> more{"Keep shopping?"}
+  dbcart --> more
+  more -->|Yes| catalog
+  more -->|No| cart["Cart: edit qty, delete, totals update live"]
+  cart -->|Checkout| gate{"Logged in?"}
+  details -->|Buy Now| gate
+  gate -->|No| auth["Login or Register page"]
+  auth --> merge["Session cart merged into account, sent back to checkout"]
+  merge --> checkout
+  gate -->|Yes| checkout["Checkout: review items"]
+  checkout --> fulfil{"Pickup or Delivery?"}
+  fulfil -->|Pickup| payP["Payment: E-wallet QR plus reference no., or Cash on Pickup"]
+  fulfil -->|Delivery| addr["Pick a saved address or add one, delivery notes"]
+  addr --> payD["Payment: E-wallet QR plus reference no."]
+  payP --> place["Place Order"]
+  payD --> place
+  place --> valid{"Stock and fields valid?"}
+  valid -->|No| err["Error message, back to checkout with inputs kept"]
+  err --> checkout
+  valid -->|Yes| created["Order saved as Pending, stock deducted, cart cleared"]
+  created --> orders["My Orders: track each order"]
+  orders --> track["Pending, Preparing, then Ready for Pickup or Out for Delivery"]
+  orders -.->|While still Pending| cancel["Cancel order, stock restored"]
+  track --> confirm{"Buyer taps Order Received?"}
+  confirm -->|Yes| done["Completed"]
+  confirm -->|No reply in 7 days| done
+  done --> fb["Share us on Facebook button"]
+  fb --> fbpage(["MimiGuru Facebook page"])
+  home -.->|Account menu| profile["Profile: edit details, address book, logout"]
+  classDef suggested stroke-dasharray: 6 4
+  class cancel suggested

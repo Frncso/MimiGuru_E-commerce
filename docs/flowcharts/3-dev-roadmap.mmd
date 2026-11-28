@@ -1,0 +1,32 @@
+flowchart TD
+  subgraph P0["Nov 29 to 30: Groundwork"]
+    found["Foundation code, done: auth, helpers, layouts, contracts, schema draft"]
+    repo["Lead: GitHub repo, Render service"]
+    erd["Sebastian: ERD, Nov 30"]
+    supa["DB dev: Supabase project, run sql 01 to 05"]
+  end
+  found --> repo
+  erd --> supa
+  repo --> live{"health.php on Render shows database ok?"}
+  supa --> live
+  live -->|No| fixhost["Check pooler host and env vars, else try alwaysdata"]
+  fixhost --> live
+  live -->|Yes| contracts["Everyone codes against docs/CONTRACTS.md"]
+  contracts --> DB["Database, Christian: functions in includes/repo"]
+  contracts --> BE["Back-end, Ezekiel: controllers and actions"]
+  contracts --> FE["Front-end, Ronel: views, CSS, JS, previewed with fixtures"]
+  mock["Dec 2: Canva mock-ups"] --> FE
+  DB --> c1["Dec 1 night: live site, demo accounts log in"]
+  BE --> c1
+  FE --> c1
+  c1 --> c2["Dec 3 night: guest cart survives login, pickup order placed"]
+  c2 --> c3["Dec 5 night: order to Completed to sales report, live"]
+  c3 --> freeze["Dec 6 noon: feature freeze, final deploy, DB export"]
+  freeze --> qa["Dec 7 to 8: Shanley runs the checklist on the live URL"]
+  freeze --> docs["Eichii: docs, screenshots, ERD, setup guide"]
+  qa --> bug{"Bugs found?"}
+  bug -->|Yes| fix["File owner fixes, redeploys, QA retests"]
+  fix --> qa
+  bug -->|No| rec["Record demo video"]
+  rec --> submit(["Dec 8: Submit"])
+  docs --> submit

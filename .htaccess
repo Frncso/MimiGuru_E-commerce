@@ -1,0 +1,23 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Never serve these over the web
+<FilesMatch "^(config(\.local)?(\.sample)?\.php|Dockerfile|\.dockerignore|\.gitignore|.*\.md)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Internal folders are not pages
+    RewriteRule ^(includes|views|sql|docs)(/|$) - [F,L]
+
+    # Clean URLs (see docs/CONTRACTS.md for the full route list)
+    RewriteRule ^products/?$                     products.php [L,QSA]
+    RewriteRule ^products/([0-9]+)/?$            product.php?id=$1 [L,QSA]
+    RewriteRule ^(cart|checkout|orders|profile|login|register|logout)/?$ $1.php [L,QSA]
+
+    RewriteRule ^admin/(inventory|categories|customers|sales)/?$ admin/$1.php [L,QSA]
+    RewriteRule ^admin/inventory/new/?$          admin/product_form.php [L,QSA]
+    RewriteRule ^admin/inventory/([0-9]+)/edit/?$ admin/product_form.php?id=$1 [L,QSA]
+</IfModule>

@@ -1,0 +1,6 @@
+.git
+config.local.php
+docs
+sql
+dev
+*.md

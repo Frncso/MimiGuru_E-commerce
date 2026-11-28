@@ -1,0 +1,13 @@
+stateDiagram-v2
+  direction LR
+  state "Ready for Pickup" as Ready
+  state "Out for Delivery" as Out
+  [*] --> Pending : buyer places order
+  Pending --> Preparing : admin, after payment check
+  Pending --> Cancelled : buyer or admin
+  Preparing --> Ready : admin, pickup orders only
+  Preparing --> Out : admin, delivery orders only
+  Ready --> Completed : buyer confirms, admin at handover, or 7 days
+  Out --> Completed : buyer confirms or 7 days
+  Completed --> [*]
+  Cancelled --> [*]
