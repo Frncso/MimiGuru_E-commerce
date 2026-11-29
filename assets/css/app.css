@@ -2,7 +2,7 @@
    this file only puts our colors on top of it and adds the few things bootstrap doesn't have.
 
    colors from the MIMIGURU tab (Rustic Thicket, Butternut Blaze, Bark & Bourbon)
-   NOT FINAL. just our default until the FE designers decide, change the --bs-* lines freely */
+   NOT FINAL. just our default until the designers (Clarence and Mercado) decide, change the --bs-* lines freely */
 :root {
     --mimi-rustic-thicket: #524e26;
     --mimi-butternut-blaze: #e6af48;

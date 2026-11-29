@@ -1,4 +1,6 @@
-# Database tasks (Christian)
+# Database tasks (Christian + Ronel)
+
+Split the tickets between you two and write your name next to the one you take, so nobody does the same one twice.
 
 12 tickets, around 29 hours total. Tick the boxes as you go.
 If something you need isn't done yet, message the person who owns it instead of waiting quietly.
@@ -224,7 +226,7 @@ If something you need isn't done yet, message the person who owns it instead of 
 - [ ] Copy the pattern in login.php: guard, validate, save, flash, redirect, render
 - [ ] Use the variable names in docs/CONTRACTS.md
 
-**Done when:** both pages work with Ronel's views
+**Done when:** both pages work with the views
 
 ---
 

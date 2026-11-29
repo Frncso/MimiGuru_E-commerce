@@ -1,4 +1,6 @@
-# Front-end tasks (Ronel)
+# Front-end tasks (Ezekiel, lead takes over)
+
+The designers (Clarence and Mercado) make the mockups, they don't code. Ezekiel turns them into views. Anyone ahead on their own tickets can grab one of these, just say so in the GC first.
 
 12 tickets, around 36 hours total. Tick the boxes as you go.
 If something you need isn't done yet, message the person who owns it instead of waiting quietly.
@@ -105,11 +107,11 @@ If something you need isn't done yet, message the person who owns it instead of 
 - **When:** Wed Dec 2
 - **Hours (rough):** 3
 - **Files:** `assets/css/app.css`, `views/*`
-- **Needs first:** mockups from Clarence & Francesca
+- **Needs first:** mockups from Clarence & Mercado
 
 **To do**
 
-- [ ] Match the colors, fonts and spacing from Clarence and Francesca's mockups
+- [ ] Match the colors, fonts and spacing from Clarence and Mercado's mockups
 - [ ] Update FE-01 to FE-04 to match
 
 **Done when:** the pages so far look like the mockups

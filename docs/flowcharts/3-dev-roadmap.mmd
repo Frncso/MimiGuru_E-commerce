@@ -12,10 +12,10 @@ flowchart TD
   live -->|No| fixhost["Check pooler host and env vars, else try alwaysdata"]
   fixhost --> live
   live -->|Yes| contracts["Everyone codes against docs/CONTRACTS.md"]
-  contracts --> DB["Database, Christian: functions in includes/repo"]
+  contracts --> DB["Database, Christian + Ronel: functions in includes/repo"]
   contracts --> BE["Back-end, Ezekiel: controllers and actions"]
-  contracts --> FE["Front-end, Ronel: views, CSS, JS, previewed with fixtures"]
-  mock["Dec 2: Canva mock-ups"] --> FE
+  contracts --> FE["Front-end, lead Ezekiel: views, Bootstrap, JS, previewed with fixtures"]
+  mock["Dec 2: Canva mock-ups, Clarence and Mercado"] --> FE
   DB --> c1["Dec 1 night: live site, demo accounts log in"]
   BE --> c1
   FE --> c1

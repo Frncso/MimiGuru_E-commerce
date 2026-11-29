@@ -4,13 +4,13 @@ Everyone's tickets are in their own file:
 
 | Role | Who | File | Tickets | Hours (rough) |
 |---|---|---|---|---|
-| Database | Christian | [tasks/database.md](tasks/database.md) | DB-01 to DB-12 | ~29 |
+| Database | Christian + Ronel | [tasks/database.md](tasks/database.md) | DB-01 to DB-12 | ~29 |
 | Back-end (+ lead) | Ezekiel | [tasks/backend.md](tasks/backend.md) | BE-01 to BE-11 | ~37 |
-| Front-end | Ronel | [tasks/frontend.md](tasks/frontend.md) | FE-01 to FE-12 | ~36 |
+| Front-end (coding) | Ezekiel, lead takes it over | [tasks/frontend.md](tasks/frontend.md) | FE-01 to FE-12 | ~36 |
 
 The schedule as a chart is in [flowcharts/4-task-schedule.mmd](flowcharts/4-task-schedule.mmd) (paste it into mermaid.live).
 
-Other people's deadlines: Sebastian's ERD on **Nov 30**, Clarence and Francesca's mockups on **Dec 2**, Eichii's docs on **Dec 6**, Shanley's QA on **Dec 7 to 8**. We submit on **Dec 8**.
+Other people's deadlines: Sebastian's ERD on **Nov 30**, Clarence and Mercado's mockups on **Dec 2** (design only, they don't code), Eichii's docs on **Dec 6**, Shanley's QA on **Dec 7 to 8**. We submit on **Dec 8**.
 
 ## How it fits together
 
@@ -21,7 +21,7 @@ Other people's deadlines: Sebastian's ERD on **Nov 30**, Clarence and Francesca'
 
 ## Heads up
 
-- **Dec 4 is the heaviest day** for both BE and FE (around 8 hours each). If you're ahead, start your Dec 4 tickets early.
+- **BE and FE coding are both on Ezekiel now**, and Dec 4 is the heaviest day for both. Christian and Ronel, if DB is ahead, ask Ezekiel which BE or FE ticket you can take.
 - Christian has the lightest Dec 5, so DB-11 takes 2 admin pages off Ezekiel. Ask first so nobody does the same page twice.
 - Hours are rough guesses. If a ticket is taking twice as long, say so in the GC.
 
