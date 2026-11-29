@@ -40,3 +40,9 @@ Commit messages should say what you did, like `add cart qty update`, not `update
 
 - Stuck for 30 minutes? Post it in the GC with what you tried.
 - Before you sleep: 3 lines in the GC. What you finished, what's next, what you're stuck on.
+
+## CSS
+
+- Bootstrap 5.3.3 from the CDN, already in both layouts. Use its classes first (`container`, `row`/`col-*`, `card`, `btn btn-primary`, `form-control`, `table`, `alert`).
+- Only put CSS in `assets/css/app.css` when Bootstrap has nothing for it. No hex colors in views or `style=""`.
+- Docs and examples: https://getbootstrap.com/docs/5.3/

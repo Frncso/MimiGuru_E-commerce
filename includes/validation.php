@@ -49,5 +49,5 @@ function validate(array $data, array $rules, array $labels = []): array
 // prints the error under an input, ex. field_error($errors, 'email')
 function field_error(array $errors, string $field): string
 {
-    return isset($errors[$field]) ? '<p class="field-error">' . e($errors[$field]) . '</p>' : '';
+    return isset($errors[$field]) ? '<div class="invalid-feedback d-block">' . e($errors[$field]) . '</div>' : '';
 }

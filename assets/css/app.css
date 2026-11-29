@@ -1,106 +1,76 @@
-/* colors from the MIMIGURU tab (Rustic Thicket, Butternut Blaze, Bark & Bourbon)
-   NOT FINAL. this is just our default until the FE designers decide,
-   so change the --color-* lines freely. the --mimi-* ones are the raw palette */
+/* bootstrap 5 does most of the work (loaded from the CDN in the layouts).
+   this file only puts our colors on top of it and adds the few things bootstrap doesn't have.
+
+   colors from the MIMIGURU tab (Rustic Thicket, Butternut Blaze, Bark & Bourbon)
+   NOT FINAL. just our default until the FE designers decide, change the --bs-* lines freely */
 :root {
     --mimi-rustic-thicket: #524e26;
     --mimi-butternut-blaze: #e6af48;
     --mimi-bark-bourbon: #5c3f15;
     --mimi-harvest-gold: #a57b38;   /* in the palette pic too, not picked yet */
 
-    --color-bg: #fbf7ef;
-    --color-surface: #ffffff;
-    --color-text: #2e2416;
-    --color-muted: #6e6455;
-    --color-primary: var(--mimi-bark-bourbon);
-    --color-primary-text: #ffffff;
-    --color-accent: var(--mimi-butternut-blaze);
-    --color-accent-text: #2e2416;
-    --color-secondary: var(--mimi-rustic-thicket);
-    --color-border: #e7dcc8;
-    --color-success: #2f7d4f;
-    --color-error: #b3261e;
-    --color-info: #2f5d8a;
-    --radius: 10px;
-    --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+    /* bootstrap reads these, so text-bg-primary, bg-primary, border-primary etc. use our colors.
+       the *-rgb ones need the same color as numbers */
+    --bs-primary: var(--mimi-bark-bourbon);
+    --bs-primary-rgb: 92, 63, 21;
+    --bs-secondary: var(--mimi-rustic-thicket);
+    --bs-secondary-rgb: 82, 78, 38;
+    --bs-warning: var(--mimi-butternut-blaze);
+    --bs-warning-rgb: 230, 175, 72;
+
+    --bs-body-bg: #fbf7ef;
+    --bs-body-color: #2e2416;
+    --bs-secondary-color: #6e6455;   /* text-body-secondary */
+    --bs-border-color: #e7dcc8;
+    --bs-link-color: var(--mimi-bark-bourbon);
+    --bs-link-color-rgb: 92, 63, 21;
+    --bs-link-hover-color: #3f2b0e;
+    --bs-link-hover-color-rgb: 63, 43, 14;
+    --bs-focus-ring-color: rgba(92, 63, 21, 0.25);
+    --bs-border-radius: 0.6rem;
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; font-family: var(--font); background: var(--color-bg); color: var(--color-text); line-height: 1.5; }
-img { max-width: 100%; display: block; }
-a { color: var(--color-primary); }
-h1, h2, h3 { line-height: 1.2; }
+/* buttons have their colors baked in, so they need their own lines */
+.btn-primary {
+    --bs-btn-bg: var(--mimi-bark-bourbon);
+    --bs-btn-border-color: var(--mimi-bark-bourbon);
+    --bs-btn-hover-bg: #4a3211;
+    --bs-btn-hover-border-color: #4a3211;
+    --bs-btn-active-bg: #3f2b0e;
+    --bs-btn-active-border-color: #3f2b0e;
+    --bs-btn-disabled-bg: var(--mimi-bark-bourbon);
+    --bs-btn-disabled-border-color: var(--mimi-bark-bourbon);
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--mimi-bark-bourbon);
+    --bs-btn-border-color: var(--mimi-bark-bourbon);
+    --bs-btn-hover-bg: var(--mimi-bark-bourbon);
+    --bs-btn-hover-border-color: var(--mimi-bark-bourbon);
+    --bs-btn-active-bg: var(--mimi-bark-bourbon);
+    --bs-btn-active-border-color: var(--mimi-bark-bourbon);
+}
+.btn-secondary {
+    --bs-btn-bg: var(--mimi-rustic-thicket);
+    --bs-btn-border-color: var(--mimi-rustic-thicket);
+    --bs-btn-hover-bg: #43401f;
+    --bs-btn-hover-border-color: #43401f;
+    --bs-btn-active-bg: #3a371a;
+    --bs-btn-active-border-color: #3a371a;
+}
+.form-control:focus, .form-select:focus { border-color: var(--mimi-harvest-gold); }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--mimi-bark-bourbon); }
+.nav-link { --bs-nav-link-color: var(--bs-body-color); --bs-nav-link-hover-color: var(--mimi-bark-bourbon); }
 
-.container { width: min(1120px, 100% - 32px); margin-inline: auto; }
-.page { padding-block: 24px 48px; min-height: 60vh; }
-.muted { color: var(--color-muted); }
+/* stuff bootstrap doesn't have */
+main { min-height: 60vh; }
+.auth-card { max-width: 440px; }
+.product-card img { aspect-ratio: 1; object-fit: cover; background: var(--bs-border-color); }
+.product-card { color: inherit; text-decoration: none; }
+.product-card:hover { border-color: var(--mimi-harvest-gold); }
+.error-code { font-size: 3rem; font-weight: 700; color: var(--mimi-bark-bourbon); }
+.socials a { color: var(--mimi-rustic-thicket); }
 
-/* Header */
-.site-header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
-.header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
-.brand { font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--color-text); }
-.main-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
-.main-nav a { text-decoration: none; color: var(--color-text); }
-.badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--color-accent); color: var(--color-accent-text); font-size: 0.75rem; text-align: center; }
-.inline-form { display: inline; margin: 0; }
-.site-footer { border-top: 1px solid var(--color-border); padding-block: 20px; color: var(--color-muted); font-size: 0.9rem; }
-.footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
-.socials { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
-.socials a { color: var(--color-secondary); }
-
-/* Buttons */
-.button { display: inline-block; padding: 10px 18px; border: 0; border-radius: var(--radius); background: var(--color-primary); color: var(--color-primary-text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
-.button:hover { filter: brightness(0.95); }
-.button-small { padding: 6px 12px; font-size: 0.9rem; }
-.button-secondary { background: transparent; color: var(--color-primary); border: 1px solid var(--color-primary); }
-.button-danger { background: var(--color-error); }
-.link-button { background: none; border: 0; padding: 0; font: inherit; color: var(--color-text); cursor: pointer; }
-:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-
-/* Forms */
-label { display: block; font-weight: 600; margin: 14px 0 6px; }
-input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 8px; font: inherit; background: var(--color-surface); }
-textarea { min-height: 90px; }
-form .button { margin-top: 18px; }
-.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 16px; }
-.field-error { color: var(--color-error); font-size: 0.875rem; margin: 4px 0 0; }
-
-/* Flash messages */
-.flash { padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; border: 1px solid; }
-.flash-success { color: var(--color-success); border-color: currentColor; background: #eef7f1; }
-.flash-error { color: var(--color-error); border-color: currentColor; background: #fbeeed; }
-.flash-info { color: var(--color-info); border-color: currentColor; background: #edf3f9; }
-
-/* Auth */
-.auth-card { max-width: 440px; margin: 24px auto; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: 24px; }
-.auth-card h1 { margin-top: 0; }
-
-/* Products */
-.hero { padding-block: 32px; }
-.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
-.product-card { display: grid; gap: 6px; padding: 12px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); text-decoration: none; color: var(--color-text); }
-.product-card img { aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--color-border); }
-.product-name { font-weight: 600; }
-.product-price { color: var(--color-primary); font-weight: 700; }
-
-/* Tables */
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; background: var(--color-surface); }
-th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
-
-/* Errors */
-.error-page { text-align: center; padding-block: 48px; }
-.error-code { font-size: 3rem; font-weight: 700; color: var(--color-primary); margin: 0; }
-
-/* Admin */
-.admin-shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
-.admin-nav { background: var(--color-surface); border-right: 1px solid var(--color-border); padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; }
-.admin-nav nav { display: grid; gap: 4px; }
-.admin-nav nav a { padding: 8px 10px; border-radius: 8px; text-decoration: none; color: var(--color-text); }
-.admin-nav nav a[aria-current="page"] { background: var(--color-primary); color: var(--color-primary-text); }
-.admin-nav-foot { margin-top: auto; display: grid; gap: 8px; }
-.admin-main { padding: 24px; min-width: 0; }
-@media (max-width: 760px) {
-    .admin-shell { grid-template-columns: 1fr; }
-    .admin-nav { border-right: 0; border-bottom: 1px solid var(--color-border); }
-    .admin-nav nav { grid-auto-flow: column; overflow-x: auto; }
+/* admin sidebar is full height on desktop, a strip on top on phones */
+@media (min-width: 768px) {
+    .admin-nav { min-height: 100vh; }
 }

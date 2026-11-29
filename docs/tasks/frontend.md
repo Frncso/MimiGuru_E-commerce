@@ -30,7 +30,7 @@ If something you need isn't done yet, message the person who owns it instead of 
 
 **To do**
 
-- [ ] The palette is already in app.css as a default (--mimi-* colors). Change the --color-* lines once the designers decide
+- [ ] We use Bootstrap 5 from the CDN (already in both layouts). The palette is in app.css as a default (--mimi-* colors mapped onto Bootstrap's --bs-* ones). Change those lines once the designers decide
 - [ ] Header and footer (best guess until the mockup comes)
 - [ ] Style the forms, buttons and flash messages
 
