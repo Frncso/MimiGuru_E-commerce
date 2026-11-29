@@ -29,6 +29,8 @@ render('folder/view', [/* the variables listed for this view */]);
 - Forms that show errors under fields (login, register, checkout, profile, product form, categories) **post back to their own page** and show the form again with `$errors` and `$old`.
 - Quick actions (add to cart, change status, delete) **post to `actions/`** and redirect back with a flash message. If the request asks for JSON (`postForm()` in `app.js` does), they answer JSON instead.
 - Every view also gets `$title`.
+- The main layout doesn't put a `.container` around `$content` (so the home hero can be full width). Wrap your view in `<div class="container">` yourself.
+- Login and register are pop-ups in the layout for guests, and the same cards show on `/login` and `/register` (`views/auth/_login_card.php`, `_register_card.php`).
 - Pages that aren't built yet show a "not built yet" placeholder. Replace the whole file when you do that ticket.
 
 ## Pages
@@ -36,9 +38,9 @@ render('folder/view', [/* the variables listed for this view */]);
 | URL | Page file | View | Who can open it |
 |---|---|---|---|
 | `/` | `index.php` | `home` | anyone |
-| `/products` | `products.php` | `products/index` | anyone |
-| `/products/{id}` | `product.php?id=` | `products/show` | anyone |
-| `/cart` | `cart.php` | `cart` | anyone |
+| `/products` | `products.php` | `products/index` (done) | anyone |
+| `/products/{id}` | `product.php?id=` | `products/show` (done) | anyone |
+| `/cart` | `cart.php` | `cart` (done) | anyone |
 | `/checkout` | `checkout.php` | `checkout` | logged in |
 | `/orders` | `orders.php` | `orders/index` | logged in |
 | `/profile` | `profile.php` | `profile` | logged in |

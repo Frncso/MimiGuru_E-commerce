@@ -22,5 +22,14 @@ if (!isset($fixtures[$view])) {
     exit;
 }
 
+// ?empty=1 to see the empty state, ex. ?view=products/index&empty=1
+if (!empty($_GET['empty'])) {
+    foreach ($fixtures[$view] as $key => $value) {
+        if (is_array($value) && array_is_list($value)) {
+            $fixtures[$view][$key] = [];
+        }
+    }
+}
+
 $layout = str_starts_with($view, 'admin/') ? 'admin/layout' : 'layout';
 render($view, $fixtures[$view] + ['title' => "Preview: {$view}"], $layout);
