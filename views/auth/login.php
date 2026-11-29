@@ -1,4 +1,4 @@
-<?php /** Vars: $errors, $old, $next.  Form posts back to /login. Owner: front-end. */ ?>
+<?php // vars: $errors, $old, $next ?>
 <section class="auth-card">
     <h1>Log in</h1>
     <?php if (isset($errors['form'])): ?>

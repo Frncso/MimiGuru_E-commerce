@@ -1,12 +1,7 @@
 <?php
-/**
- * App settings. Committed to Git, so it holds NO secrets.
- *
- * Values come from, in order:
- *   1. Environment variables (Render dashboard → Environment)
- *   2. config.local.php (your machine only, git-ignored; copy config.local.sample.php)
- *   3. The defaults below
- */
+// settings. this file is on github so NO passwords here
+// render: set them in the Environment tab
+// local: copy config.local.sample.php to config.local.php (that file is ignored by git)
 $local = is_file(__DIR__ . '/config.local.php') ? require __DIR__ . '/config.local.php' : [];
 
 $env = static function (string $key, $default = null) use ($local) {
@@ -18,20 +13,20 @@ $env = static function (string $key, $default = null) use ($local) {
 };
 
 return [
-    'APP_ENV'  => $env('APP_ENV', 'local'),          // local | production
-    'BASE_URL' => rtrim((string) $env('BASE_URL', ''), '/'), // '/MimiGuru' on XAMPP, '' on Render
+    'APP_ENV'  => $env('APP_ENV', 'local'),          // local or production
+    'BASE_URL' => rtrim((string) $env('BASE_URL', ''), '/'), // '/MimiGuru' on xampp, empty on render
 
-    // Supabase Postgres via the Session Pooler (IPv4). Dashboard → Connect → Session pooler.
+    // supabase -> Connect -> Session pooler (not the direct one)
     'DB_HOST' => $env('DB_HOST', ''),
     'DB_PORT' => $env('DB_PORT', '5432'),
     'DB_NAME' => $env('DB_NAME', 'postgres'),
-    'DB_USER' => $env('DB_USER', ''),                // looks like postgres.<project-ref>
+    'DB_USER' => $env('DB_USER', ''),                // postgres.<project-ref>
     'DB_PASS' => $env('DB_PASS', ''),
 
-    // Supabase Storage (product photos and payment QR images). Server-side only.
+    // for image uploads. keep the secret key on the server only
     'SUPABASE_URL'        => rtrim((string) $env('SUPABASE_URL', ''), '/'),
     'SUPABASE_SECRET_KEY' => $env('SUPABASE_SECRET_KEY', ''),
 
-    // Open-amount GCash/Maya QR used when an order is not exactly one unit of one product.
+    // the store's open-amount QR, used when the order isn't just 1 piece of 1 product
     'STORE_QR_URL' => $env('STORE_QR_URL', ''),
 ];

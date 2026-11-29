@@ -1,8 +1,6 @@
 <?php
-/**
- * First line of every page and action:  require __DIR__ . '/includes/bootstrap.php';
- * (from admin/ or actions/: require __DIR__ . '/../includes/bootstrap.php';)
- */
+// include this at the top of every page
+// from admin/ or actions/ use: require __DIR__ . '/../includes/bootstrap.php';
 declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
@@ -23,6 +21,7 @@ error_reporting(E_ALL);
 ini_set('display_errors', is_local() ? '1' : '0');
 date_default_timezone_set('Asia/Manila');
 
+// render runs behind https so we check the forwarded header too
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 
@@ -42,7 +41,7 @@ require APP_ROOT . '/includes/db.php';
 require APP_ROOT . '/includes/order_status.php';
 require APP_ROOT . '/includes/storage.php';
 
-// Data access (DB developer). All SQL lives in these files.
+// all the sql functions
 foreach (glob(APP_ROOT . '/includes/repo/*.php') as $repoFile) {
     require $repoFile;
 }
@@ -50,6 +49,7 @@ foreach (glob(APP_ROOT . '/includes/repo/*.php') as $repoFile) {
 require APP_ROOT . '/includes/auth.php';
 require APP_ROOT . '/includes/cart.php';
 
+// show a proper error page instead of a white screen
 set_exception_handler(function (Throwable $e): void {
     error_log((string) $e);
     if (!headers_sent()) {

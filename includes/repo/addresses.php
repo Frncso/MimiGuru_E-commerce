@@ -1,12 +1,10 @@
 <?php
-/**
- * addresses table (the address book). Owner: database developer.
- * Every function takes $userId so one user can never read or change another user's address.
- *
- * Row: id, user_id, label, recipient_name, phone, street, barangay, city, province, postal_code, is_default
- */
+// address book
+// every function needs $userId so users can't see or edit someone else's address
+//
+// row: id, user_id, label, recipient_name, phone, street, barangay, city, province, postal_code, is_default
 
-/** @return array default address first, then newest */
+// default address first, then newest
 function addresses_for_user(int $userId): array
 {
     todo('addresses_for_user (DB)');
@@ -17,11 +15,8 @@ function address_find(int $id, int $userId): ?array
     todo('address_find (DB)');
 }
 
-/**
- * Insert when $id is null, otherwise update (only if it belongs to $userId).
- * If is_default is true, clear is_default on the user's other addresses.
- * @return int the address id
- */
+// $id null = insert, else update (only if it's theirs)
+// if is_default is true, unset is_default on their other addresses
 function address_save(int $userId, array $data, ?int $id = null): int
 {
     todo('address_save (DB)');
@@ -32,7 +27,7 @@ function address_delete(int $id, int $userId): void
     todo('address_delete (DB)');
 }
 
-/** One line for order snapshots and display: "Unit 2, 12 Mabini St, Brgy San Roque, Marikina, Metro Manila 1800" */
+// one line version, gets copied into the order
 function address_to_text(array $address): string
 {
     $parts = array_filter([

@@ -1,5 +1,5 @@
 <?php
-/** /register  — Controller: back-end.  View: views/auth/register.php (front-end). */
+// /register
 require __DIR__ . '/includes/bootstrap.php';
 
 redirect_if_logged_in();

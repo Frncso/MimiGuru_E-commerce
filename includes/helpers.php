@@ -1,19 +1,19 @@
 <?php
-/** Small helpers every page uses. Owner: lead/back-end. */
+// small helper functions used everywhere
 
-/** Escape for HTML output. Use on EVERY value you print:  <?= e($product['name']) ?> */
+// escape before printing, use this on everything you echo
 function e($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
-/** App URL that works both at /MimiGuru on XAMPP and at / on Render:  url('products/5') */
+// builds links so they work on xampp (/MimiGuru) and on render (/)
 function url(string $path = ''): string
 {
     return config('BASE_URL') . '/' . ltrim($path, '/');
 }
 
-/** Asset URL with a cache-busting version:  asset('css/app.css') */
+// css/js links, the ?v= part stops the browser from using an old cached file
 function asset(string $path): string
 {
     $path = ltrim($path, '/');
@@ -22,14 +22,13 @@ function asset(string $path): string
     return url('assets/' . $path) . '?v=' . $version;
 }
 
-/** Redirect to an internal path and stop. Never pass user input that could be an outside URL. */
+// only for paths inside our site, don't pass user input here
 function redirect(string $path = ''): never
 {
     header('Location: ' . url($path));
     exit;
 }
 
-/** Send the user back to the page they came from (same site only), or to $fallback. */
 function redirect_back(string $fallback = ''): never
 {
     $referer = $_SERVER['HTTP_REFERER'] ?? '';
@@ -41,7 +40,7 @@ function redirect_back(string $fallback = ''): never
     redirect($fallback);
 }
 
-/** The current path relative to BASE_URL, e.g. 'products/5?x=1'. */
+// current path without the base folder, ex. 'products/5'
 function current_path(): string
 {
     $uri = $_SERVER['REQUEST_URI'] ?? '/';
@@ -52,7 +51,7 @@ function current_path(): string
     return ltrim($uri, '/');
 }
 
-/** Accept a ?next= value only if it is a path on this site. Blocks open redirects. */
+// for ?next= after login. blocks links to other sites
 function safe_next(?string $next): string
 {
     $next = trim((string) $next);
@@ -67,14 +66,13 @@ function is_post(): bool
     return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 }
 
-/** Trimmed POST value. */
 function input(string $key, string $default = ''): string
 {
     $value = $_POST[$key] ?? $default;
     return is_string($value) ? trim($value) : $default;
 }
 
-/** Positive integer from GET/POST/route, or null. */
+// returns null if it's not a positive whole number
 function int_param(string $key, string $source = 'GET'): ?int
 {
     $bag = $source === 'POST' ? $_POST : $_GET;
@@ -82,20 +80,17 @@ function int_param(string $key, string $source = 'GET'): ?int
     return $value === false ? null : $value;
 }
 
-/** Peso amount:  money(1250) → ₱1,250.00 */
 function money($amount): string
 {
     return '₱' . number_format((float) $amount, 2);
 }
 
-/** Date/time for display:  nice_date($order['placed_at']) → Dec 3, 2026 2:15 PM */
 function nice_date(?string $timestamp, string $format = 'M j, Y g:i A'): string
 {
     return $timestamp ? date($format, strtotime($timestamp)) : '';
 }
 
-/* ---------- Flash messages (success / error / info), shown once by the layout ---------- */
-
+// flash messages, shown once on the next page
 function flash(string $type, string $message): void
 {
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
@@ -108,8 +103,7 @@ function take_flashes(): array
     return $messages;
 }
 
-/* ---------- CSRF: put csrf_field() in every POST form, call verify_csrf() first in every POST handler ---------- */
-
+// csrf: put csrf_field() inside every POST form, call verify_csrf() first thing when handling POST
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf'])) {
@@ -131,13 +125,8 @@ function verify_csrf(): void
     }
 }
 
-/* ---------- Views ---------- */
-
-/**
- * Render views/{$view}.php inside a layout. Variables in $data become local variables in the view.
- *   render('products/index', ['products' => $products]);
- *   render('admin/inventory', [...], 'admin/layout');
- */
+// render('products/index', ['products' => $products]);
+// the array keys become variables inside the view
 function render(string $view, array $data = [], ?string $layout = 'layout'): void
 {
     $viewFile = APP_ROOT . '/views/' . $view . '.php';
@@ -157,7 +146,7 @@ function render(string $view, array $data = [], ?string $layout = 'layout'): voi
     require APP_ROOT . '/views/' . $layout . '.php';
 }
 
-/** Send JSON (for fetch() calls, e.g. live cart totals) and stop. */
+// for fetch() requests like the cart qty update
 function json_response(array $payload, int $status = 200): never
 {
     http_response_code($status);
@@ -171,7 +160,6 @@ function wants_json(): bool
     return str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
 }
 
-/** Stop with an error page: abort(404), abort(403), abort(419, 'message'). */
 function abort(int $code, string $message = ''): never
 {
     $defaults = [
@@ -187,7 +175,7 @@ function abort(int $code, string $message = ''): never
     exit;
 }
 
-/** Marks a function that has a contract but no body yet. */
+// placeholder for functions we haven't written yet
 function todo(string $what): never
 {
     throw new LogicException("Not built yet: {$what}");

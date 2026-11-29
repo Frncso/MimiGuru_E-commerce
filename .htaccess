@@ -1,7 +1,7 @@
 Options -Indexes
 DirectoryIndex index.php
 
-# Never serve these over the web
+# don't let people open these in the browser
 <FilesMatch "^(config(\.local)?(\.sample)?\.php|Dockerfile|\.dockerignore|\.gitignore|.*\.md)$">
     Require all denied
 </FilesMatch>
@@ -9,10 +9,9 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Internal folders are not pages
     RewriteRule ^(includes|views|sql|docs)(/|$) - [F,L]
 
-    # Clean URLs (see docs/CONTRACTS.md for the full route list)
+    # pretty urls, ex. /products/5 -> product.php?id=5
     RewriteRule ^products/?$                     products.php [L,QSA]
     RewriteRule ^products/([0-9]+)/?$            product.php?id=$1 [L,QSA]
     RewriteRule ^(cart|checkout|orders|profile|login|register|logout)/?$ $1.php [L,QSA]

@@ -1,35 +1,27 @@
 <?php
-/**
- * cart_items table (logged-in users). Owner: database developer.
- * Guest carts live in the session: see includes/cart.php.
- *
- * Cart line shape (also what views/cart.php and views/checkout.php receive):
- *   product_id, name, image_url, unit_price, qty, line_total, buyer_note, stock, is_active
- */
+// cart_items table (logged in users only, guest cart is in includes/cart.php)
+//
+// cart line: product_id, name, image_url, unit_price, qty, line_total, buyer_note, stock, is_active
 
-/** @return array cart lines for this user, oldest first */
 function cart_items(int $userId): array
 {
     todo('cart_items (DB)');
 }
 
-/** Total units, for the header badge. */
+// total qty for the cart icon
 function cart_count(int $userId): int
 {
     todo('cart_count (DB)');
 }
 
-/**
- * Add qty to the line (insert or increase). Caps the result at the product's stock.
- * A non-empty $note replaces the old note.
- * @return int the line's qty after the change
- */
+// insert or add to the qty, but never more than the stock
+// replace the note only if a new one is given. returns the qty after
 function cart_add(int $userId, int $productId, int $qty, string $note = ''): int
 {
     todo('cart_add (DB)');
 }
 
-/** Set an exact qty (capped at stock). qty < 1 removes the line. @return int qty after the change */
+// set exact qty (max = stock), below 1 removes it. returns the qty after
 function cart_set_qty(int $userId, int $productId, int $qty): int
 {
     todo('cart_set_qty (DB)');

@@ -1,11 +1,7 @@
 <?php
-/**
- * Guest cart (PHP session) and the switch between guest and account carts. Owner: back-end.
- *
- * Guests:     $_SESSION['cart'] = [product_id => ['qty' => 2, 'note' => 'blue ribbon'], ...]
- * Logged in:  rows in cart_items (includes/repo/cart.php, DB developer)
- * On login:   cart_merge_guest_into($userId) moves the session cart into cart_items.
- */
+// guest cart is saved in the session:
+// $_SESSION['cart'] = [product_id => ['qty' => 2, 'note' => 'blue ribbon']]
+// logged in users use the cart_items table instead (includes/repo/cart.php)
 
 function guest_cart(): array
 {
@@ -37,7 +33,7 @@ function guest_cart_remove(int $productId): void
     unset($_SESSION['cart'][$productId]);
 }
 
-/** Called right after login_user(). Quantities add up; cart_add() caps them at stock. */
+// call right after login, moves the guest cart into the db
 function cart_merge_guest_into(int $userId): void
 {
     foreach (guest_cart() as $productId => $item) {
@@ -46,7 +42,7 @@ function cart_merge_guest_into(int $userId): void
     unset($_SESSION['cart']);
 }
 
-/** Item count for the header badge. Never breaks the page. */
+// number on the cart icon. returns 0 instead of breaking the page
 function cart_badge_count(?array $user): int
 {
     if ($user === null) {
@@ -55,6 +51,6 @@ function cart_badge_count(?array $user): int
     try {
         return cart_count((int) $user['id']);
     } catch (Throwable $e) {
-        return 0; // cart repo not built yet, or DB hiccup
+        return 0;
     }
 }

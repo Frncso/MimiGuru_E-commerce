@@ -1,17 +1,13 @@
 <?php
-/**
- * Uploads to Supabase Storage. Used for product photos and the owner's payment QR images.
- * Render's disk is wiped on every deploy, so uploaded files must NOT be saved to the server.
- *
- *   $url = storage_upload_image($_FILES['image'], 'product-images', 'products');
- *
- * Throws InvalidArgumentException for a bad file (show the message to the user)
- * and RuntimeException if Supabase refuses the upload.
- */
+// image uploads to supabase storage (product photos + payment QRs)
+// we can't save uploads on render because its disk resets every deploy
+//
+// $url = storage_upload_image($_FILES['image'], 'product-images', 'products');
+// InvalidArgumentException = bad file (show the message), RuntimeException = supabase problem
+
 const STORAGE_MAX_BYTES = 2 * 1024 * 1024;
 const STORAGE_ALLOWED_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 
-/** True when the form included a file in this field. */
 function has_upload(string $field): bool
 {
     return isset($_FILES[$field]) && ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
@@ -25,6 +21,7 @@ function storage_upload_image(array $file, string $bucket, string $folder): stri
     if ($file['size'] > STORAGE_MAX_BYTES) {
         throw new InvalidArgumentException('The image is larger than 2 MB. Resize it and try again.');
     }
+    // check the real file type, not just the extension
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
     if (!isset(STORAGE_ALLOWED_TYPES[$mime])) {
         throw new InvalidArgumentException('Only JPG, PNG or WebP images are allowed.');

@@ -1,7 +1,7 @@
--- Demo data. Made-up people and products only (professor's rule: no real customer data).
--- Replace the products with the real catalog when the owner sends it.
+-- sample data, all fake (no real customer info per the project rules)
+-- replace the products once we get the real list from the owner
 --
--- Demo accounts (also listed in README.md for the documentation):
+-- demo accounts:
 --   Admin     username: owner        password: Owner#Mimi2026
 --   Customer  username: demo_buyer   password: Buyer#Mimi2026
 
@@ -32,7 +32,7 @@ from (values
 ) as p(category, name, description, price, stock)
 join categories c on c.name = p.category;
 
--- Three sample orders so the dashboard and sales report have something to show.
+-- 3 sample orders so the dashboard and sales report aren't empty
 do $$
 declare
     buyer   bigint := (select id from users where username = 'demo_buyer');

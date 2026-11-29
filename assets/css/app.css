@@ -1,8 +1,5 @@
-/*
- * Base styles. Owner: front-end.
- * TODO(front-end): replace the token values with the palette from the docs, then style each page from the Canva mock-ups.
- * Keep class names used by PHP views (flash, field-error, button, product-card, etc.) or rename them in the views too.
- */
+/* TODO(FE): change these colors to our palette from the docs
+   if you rename a class, rename it in the views too */
 :root {
     --color-bg: #fbf8f6;
     --color-surface: #ffffff;

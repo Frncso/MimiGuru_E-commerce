@@ -1,8 +1,5 @@
 <?php
-/**
- * /health.php  — deployment check. Open it right after every deploy.
- * Shows whether PHP can reach Supabase. Prints no secrets.
- */
+// open this after every deploy to check if the db connection works (doesn't show passwords)
 require __DIR__ . '/includes/bootstrap.php';
 
 $checks = [

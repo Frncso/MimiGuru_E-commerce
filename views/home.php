@@ -1,7 +1,7 @@
-<?php /** Vars: $bestSellers (product rows). Owner: front-end. Placeholder until the mock-up lands. */ ?>
+<?php // vars: $bestSellers. placeholder for now, replace with the mockup ?>
 <section class="hero">
     <h1>MimiGuru Crafts</h1>
-    <p>Handmade crafts, made to order. <!-- TODO(front-end): intro, bear mascot, logo from the docs --></p>
+    <p>Handmade crafts, made to order. <!-- TODO(FE): intro, bear mascot, logo --></p>
     <a class="button" href="<?= url('products') ?>">See Products</a>
 </section>
 

@@ -1,10 +1,6 @@
 <?php
-/**
- * Sample data in the exact shapes controllers pass to views. Two uses:
- *   1. Front-end previews views before the DB functions exist (dev/preview.php).
- *   2. Everyone can see what a "product row" or "order with items" looks like.
- * If a shape changes, change it here AND in docs/CONTRACTS.md.
- */
+// fake data for dev/preview.php so FE can work without the database
+// also shows what each array looks like. if you change a shape, update docs/CONTRACTS.md too
 
 $categories = [
     ['id' => 1, 'name' => 'Crochet Plushies'],
@@ -68,7 +64,7 @@ $customers = [
      'contact_number' => '09170000002', 'is_active' => true, 'created_at' => '2026-11-30 10:00:00+08', 'order_count' => 3, 'total_spent' => '1050.00'],
 ];
 
-/** View name => variables, matching docs/CONTRACTS.md */
+// view name => variables
 return [
     'home'                  => ['bestSellers' => $products],
     'products/index'        => ['products' => $products, 'categories' => $categories, 'filters' => ['q' => '', 'category_id' => null, 'sort' => 'newest']],

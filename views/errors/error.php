@@ -1,4 +1,4 @@
-<?php /** Vars: $code, $message. */ ?>
+<?php // vars: $code, $message ?>
 <section class="error-page">
     <p class="error-code"><?= (int) $code ?></p>
     <h1><?= e($message) ?></h1>

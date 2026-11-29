@@ -1,10 +1,10 @@
 <?php
-// Copy this file to config.local.php and fill it in. config.local.php is git-ignored: never commit it.
+// copy this to config.local.php and fill it in. DON'T commit config.local.php
 return [
     'APP_ENV'  => 'local',
     'BASE_URL' => '/MimiGuru',
 
-    'DB_HOST' => 'aws-0-ap-southeast-1.pooler.supabase.com', // from Supabase → Connect → Session pooler
+    'DB_HOST' => 'aws-0-ap-southeast-1.pooler.supabase.com', // supabase -> Connect -> Session pooler
     'DB_PORT' => '5432',
     'DB_NAME' => 'postgres',
     'DB_USER' => 'postgres.your-project-ref',

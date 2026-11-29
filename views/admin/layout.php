@@ -1,5 +1,5 @@
 <?php
-/** Admin layout. Owner: front-end. Receives $title and $content. */
+// admin layout
 $navUser = nav_user();
 $here = current_path();
 $adminLinks = [

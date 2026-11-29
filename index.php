@@ -1,8 +1,6 @@
 <?php
-/**
- * /  Home.  Controller: back-end.  View: views/home.php (front-end).
- * TODO(back-end): pass 'bestSellers' => products_best_sellers(8) once the DB function exists.
- */
+// home page
+// TODO(BE): use products_best_sellers(8) once DB finishes it
 require __DIR__ . '/includes/bootstrap.php';
 
 render('home', [

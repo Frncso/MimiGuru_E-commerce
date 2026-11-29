@@ -1,12 +1,8 @@
-/*
- * Shared front-end behavior. Owner: front-end.
- * Pages must still work if this file fails to load: every form submits normally first,
- * JavaScript only makes it nicer.
- */
+// forms should still work even without this file, js is just extra
 (function () {
     'use strict';
 
-    // Destructive buttons: <button data-confirm="Delete this product?">  → on-page confirm step
+    // add data-confirm="Delete this?" to a form or button to ask first
     document.addEventListener('submit', function (event) {
         var form = event.target;
         var message = form.getAttribute('data-confirm') ||
@@ -16,11 +12,8 @@
         }
     });
 
-    /**
-     * POST helper for fetch() calls (e.g. live cart qty updates).
-     *   postForm('/MimiGuru/actions/cart_update.php', { product_id: 3, qty: 2 }).then(data => ...)
-     * Sends the CSRF token and asks the server for JSON.
-     */
+    // for fetch requests (ex. cart qty), sends the csrf token and gets json back
+    // postForm(url, { product_id: 3, qty: 2 }).then(function (data) { ... })
     window.postForm = function (url, fields) {
         var body = new FormData();
         var token = document.querySelector('meta[name="csrf-token"]');

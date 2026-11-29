@@ -1,8 +1,6 @@
 <?php
-/**
- * Customer layout. Owner: front-end. Receives $title and $content (the rendered page).
- * Restyle freely to match the Canva mock-ups; keep the flash block and the logout form (POST + CSRF).
- */
+// main layout. restyle it based on the canva mockup,
+// just keep the flash messages and the logout form (it needs to stay POST)
 $navUser = nav_user();
 $cartCount = cart_badge_count($navUser);
 ?>

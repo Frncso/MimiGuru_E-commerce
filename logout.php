@@ -1,5 +1,5 @@
 <?php
-/** POST /logout  — a POST with CSRF, so another site can't log people out with a link. */
+// logout is POST only (with csrf) so a random link can't log you out
 require __DIR__ . '/includes/bootstrap.php';
 
 if (!is_post()) {

@@ -1,9 +1,6 @@
 <?php
-/**
- * /admin/  Dashboard.  Controller: back-end.  View: views/admin/dashboard.php (front-end).
- * TODO(back-end): load dashboard_stats(), orders_admin_list($status) and, per order,
- *                 order_next_statuses($order, 'admin') for the buttons.
- */
+// admin dashboard
+// TODO(BE): dashboard_stats(), orders_admin_list($status), and order_next_statuses($order, 'admin') per order for the buttons
 require __DIR__ . '/../includes/bootstrap.php';
 
 $admin = require_admin();

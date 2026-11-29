@@ -1,6 +1,6 @@
--- MimiGuru Crafts — schema (PostgreSQL / Supabase)
--- Owner: database developer. Reconcile with Sebastian's ERD; the PHP contracts in includes/repo/ assume these names.
--- Run in Supabase → SQL Editor. Re-runnable: drops and recreates everything (wipes data!).
+-- mimiguru schema (supabase / postgres)
+-- check this against sebastian's ERD. if you rename something, update includes/repo too
+-- WARNING: running this again deletes all the data
 
 drop table if exists order_status_log, order_items, orders, cart_items, addresses, products, categories, users cascade;
 
@@ -50,8 +50,8 @@ create table products (
     price         numeric(10,2) not null check (price >= 0),
     stock         integer       not null default 0 check (stock >= 0),
     image_url     text,
-    qr_image_url  text,          -- owner's fixed-amount GCash/Maya QR for exactly 1 unit at this price
-    is_active     boolean       not null default true,  -- false = archived (hidden from shop)
+    qr_image_url  text,          -- owner's gcash/maya QR with the price already set (for 1 pc)
+    is_active     boolean       not null default true,  -- false = archived
     created_at    timestamptz   not null default now(),
     updated_at    timestamptz   not null default now()
 );
@@ -77,13 +77,13 @@ create table orders (
     payment_ref        varchar(50),
     recipient_name     varchar(100)  not null,
     phone              varchar(11)   not null,
-    address_text       text,          -- copied from the address book at checkout; null for pickup
+    address_text       text,          -- copied from the address book, null if pickup
     delivery_notes     varchar(255)  not null default '',
     total              numeric(10,2) not null check (total >= 0),
     placed_at          timestamptz   not null default now(),
     status_changed_at  timestamptz   not null default now(),
     completed_at       timestamptz,
-    -- business rules the database enforces too
+    -- rules so bad data can't get in even if the php misses it
     constraint cash_only_for_pickup   check (payment_method <> 'cash_pickup' or fulfillment = 'pickup'),
     constraint delivery_needs_address check (fulfillment <> 'delivery' or address_text is not null),
     constraint ewallet_needs_ref      check (payment_method <> 'ewallet' or payment_ref is not null),
@@ -99,9 +99,9 @@ create index orders_completed_idx on orders (completed_at) where status = 'compl
 create table order_items (
     id            bigint generated always as identity primary key,
     order_id      bigint        not null references orders (id) on delete cascade,
-    product_id    bigint        not null references products (id) on delete restrict,  -- archive, don't delete
-    product_name  varchar(100)  not null,   -- copied at checkout
-    unit_price    numeric(10,2) not null,   -- copied at checkout
+    product_id    bigint        not null references products (id) on delete restrict,  -- archive products instead of deleting
+    product_name  varchar(100)  not null,   -- copied so old orders stay the same
+    unit_price    numeric(10,2) not null,   -- even if the price changes later
     qty           integer       not null check (qty > 0),
     line_total    numeric(10,2) not null,
     buyer_note    varchar(255)  not null default ''
@@ -112,15 +112,15 @@ create index order_items_product_idx on order_items (product_id);
 create table order_status_log (
     id           bigint generated always as identity primary key,
     order_id     bigint      not null references orders (id) on delete cascade,
-    from_status  varchar(20),                       -- null when the order is first placed
+    from_status  varchar(20),                       -- null on the first entry
     to_status    varchar(20) not null,
-    changed_by   bigint      references users (id) on delete set null,  -- null = system (auto-complete)
+    changed_by   bigint      references users (id) on delete set null,  -- null = auto complete
     note         varchar(255) not null default '',
     changed_at   timestamptz not null default now()
 );
 create index order_status_log_order_idx on order_status_log (order_id);
 
--- keep products.updated_at current
+-- auto update updated_at
 create or replace function touch_updated_at() returns trigger language plpgsql as $$
 begin
     new.updated_at := now();

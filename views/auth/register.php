@@ -1,4 +1,4 @@
-<?php /** Vars: $errors, $old, $next.  Form posts back to /register. Owner: front-end. */ ?>
+<?php // vars: $errors, $old, $next ?>
 <section class="auth-card">
     <h1>Create an account</h1>
     <form method="post" action="<?= url('register') ?>" novalidate>

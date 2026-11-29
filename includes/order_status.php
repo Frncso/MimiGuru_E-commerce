@@ -1,15 +1,9 @@
 <?php
-/**
- * The order lifecycle. Shared contract between the customer side and the admin side.
- * The database stores the codes (left); the UI shows the labels (right).
- *
- *   pending → preparing → ready_for_pickup  (pickup orders)   → completed
- *                       → out_for_delivery  (delivery orders) → completed
- *   pending / preparing / ready / out → cancelled
- *
- * completed is set by: the buyer (Order Received), the admin (pickup handover only),
- * or the system 7 days after ready_for_pickup / out_for_delivery (sql/cron.sql).
- */
+// order statuses
+// pending -> preparing -> ready_for_pickup (pickup) or out_for_delivery (delivery) -> completed
+// can be cancelled anytime before completed
+// completed is set by the buyer, the admin (pickup only), or automatically after 7 days (sql/04_cron.sql)
+
 const ORDER_STATUSES = [
     'pending'          => 'Pending',
     'preparing'        => 'Preparing',
@@ -30,13 +24,8 @@ function order_status_label(string $status): string
     return ORDER_STATUSES[$status] ?? $status;
 }
 
-/**
- * Which statuses this actor may move the order to next. Buttons show exactly these;
- * the status action re-checks with order_can_transition() before saving.
- *
- * @param array  $order needs 'status' and 'fulfillment'
- * @param string $actor 'admin' or 'customer'
- */
+// what status the order can move to next. $actor is 'admin' or 'customer'
+// use this for the buttons, then check again with order_can_transition() before saving
 function order_next_statuses(array $order, string $actor): array
 {
     $status = $order['status'];
@@ -64,7 +53,7 @@ function order_can_transition(array $order, string $to, string $actor): bool
     return in_array($to, order_next_statuses($order, $actor), true);
 }
 
-/** Button text for a transition, from the actor's point of view. */
+// button text
 function order_action_label(string $to, string $actor): string
 {
     if ($actor === 'customer') {

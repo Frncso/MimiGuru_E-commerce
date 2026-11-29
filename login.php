@@ -1,9 +1,7 @@
 <?php
-/**
- * /login  — reference page for the controller pattern:
- *   1. bootstrap   2. guard   3. handle POST (validate → act → flash → redirect)   4. render the view
- * Controller: back-end.  View: views/auth/login.php (front-end).
- */
+// /login
+// use this file as the example for other pages:
+// bootstrap -> guard -> handle POST (validate, save, flash, redirect) -> render
 require __DIR__ . '/includes/bootstrap.php';
 
 redirect_if_logged_in();
@@ -23,7 +21,7 @@ if (is_post()) {
 
     if (!$errors) {
         $user = users_find_by_username(input('username'));
-        // Same message for "no such user" and "wrong password": don't reveal which usernames exist.
+        // same message for wrong username and wrong password so people can't guess usernames
         if (!$user || !password_verify((string) $_POST['password'], $user['password_hash'])) {
             $errors['form'] = 'Username or password is incorrect.';
         } elseif (!$user['is_active']) {

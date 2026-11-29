@@ -20,7 +20,7 @@ Made-up accounts for testing and grading. Created by `sql/05_seed.sql`.
 | Doc | For |
 |---|---|
 | [docs/SETUP.md](docs/SETUP.md) | Running it on your machine with XAMPP |
-| [docs/TASKS.md](docs/TASKS.md) | Who builds what, day by day |
+| [docs/TASKS.md](docs/TASKS.md) | Who builds what, day by day (tickets in docs/tasks/) |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | Routes, view variables, form fields, business rules |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Git workflow and code rules |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Putting it online |

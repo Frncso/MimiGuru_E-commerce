@@ -1,11 +1,6 @@
 <?php
-/**
- * One PDO connection to Supabase Postgres, opened on first use.
- *   $stmt = db()->prepare('SELECT * FROM products WHERE id = :id');
- *   $stmt->execute(['id' => $id]);
- *
- * Rules: always prepared statements with named placeholders. Never put a variable inside the SQL string.
- */
+// database connection (supabase postgres)
+// ALWAYS use prepared statements, never put variables directly in the sql string
 function db(): PDO
 {
     static $pdo = null;
@@ -32,12 +27,13 @@ function db(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_TIMEOUT            => 10,
     ]);
+    // supabase is in UTC by default, we want PH time for the sales report
     $pdo->exec("SET TIME ZONE 'Asia/Manila'");
 
     return $pdo;
 }
 
-/** Run a query and return all rows. */
+// all rows
 function db_all(string $sql, array $params = []): array
 {
     $stmt = db()->prepare($sql);
@@ -45,7 +41,7 @@ function db_all(string $sql, array $params = []): array
     return $stmt->fetchAll();
 }
 
-/** Run a query and return the first row, or null. */
+// first row or null
 function db_one(string $sql, array $params = []): ?array
 {
     $stmt = db()->prepare($sql);
@@ -54,7 +50,7 @@ function db_one(string $sql, array $params = []): ?array
     return $row === false ? null : $row;
 }
 
-/** Run a query and return the first column of the first row. */
+// single value, ex. a count or a new id from RETURNING id
 function db_value(string $sql, array $params = [])
 {
     $stmt = db()->prepare($sql);
@@ -63,7 +59,7 @@ function db_value(string $sql, array $params = [])
     return $value === false ? null : $value;
 }
 
-/** Run INSERT/UPDATE/DELETE; returns affected row count. */
+// insert/update/delete, returns how many rows changed
 function db_exec(string $sql, array $params = []): int
 {
     $stmt = db()->prepare($sql);
@@ -71,10 +67,7 @@ function db_exec(string $sql, array $params = []): int
     return $stmt->rowCount();
 }
 
-/**
- * Run $work inside a transaction. Rolls back if anything throws.
- *   $orderId = db_transaction(fn () => ...);
- */
+// if anything inside throws, everything gets rolled back
 function db_transaction(callable $work)
 {
     $pdo = db();

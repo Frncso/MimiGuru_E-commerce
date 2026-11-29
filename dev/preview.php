@@ -1,10 +1,6 @@
 <?php
-/**
- * Front-end preview: render any view with sample data, no database needed.
- *   http://localhost/MimiGuru/dev/preview.php                 → list of views
- *   http://localhost/MimiGuru/dev/preview.php?view=cart       → the cart view with fixtures
- * Works only when APP_ENV=local. Returns 404 on the live site.
- */
+// preview views with fake data, ex. localhost/MimiGuru/dev/preview.php?view=cart
+// only works locally (404 on the live site)
 require __DIR__ . '/../includes/bootstrap.php';
 
 if (!is_local()) {

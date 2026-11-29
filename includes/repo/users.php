@@ -1,11 +1,6 @@
 <?php
-/**
- * users table. Owner: database developer.
- * Finished as the reference example: copy this style for the other repo files.
- *   - one function per question the app asks
- *   - named placeholders only
- *   - return arrays (rows) or scalars, never PDOStatement
- */
+// users table
+// this file is already done, copy this style for the other repo files
 
 function users_find(int $id): ?array
 {
@@ -33,10 +28,8 @@ function users_email_taken(string $email, ?int $exceptId = null): bool
     );
 }
 
-/**
- * @param array $data username, first_name, last_name, email, contact_number, password_hash
- * @return int new user id
- */
+// $data: username, first_name, last_name, email, contact_number, password_hash
+// returns the new id
 function users_create(array $data): int
 {
     return (int) db_value(
@@ -54,18 +47,15 @@ function users_create(array $data): int
     );
 }
 
-/** Profile page. @param array $data first_name, last_name, email, contact_number */
+// profile page. $data: first_name, last_name, email, contact_number
 function users_update_profile(int $id, array $data): void
 {
     todo('users_update_profile (DB)');
 }
 
-/* ---------- Admin: Customers page ---------- */
-
-/**
- * @return array rows: id, username, first_name, last_name, email, contact_number, is_active,
- *               created_at, order_count, total_spent (completed orders only)
- */
+// admin customers page
+// rows: id, username, first_name, last_name, email, contact_number, is_active, created_at,
+//       order_count, total_spent (completed orders only)
 function customers_list(): array
 {
     todo('customers_list (DB)');

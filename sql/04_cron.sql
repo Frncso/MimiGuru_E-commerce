@@ -1,5 +1,5 @@
--- Auto-complete: orders left in ready_for_pickup / out_for_delivery for 7 days become completed.
--- Needs the pg_cron extension: Supabase → Database → Extensions → enable pg_cron (or the line below).
+-- auto complete orders after 7 days in ready_for_pickup / out_for_delivery
+-- if the next line errors, enable pg_cron in supabase -> Database -> Extensions
 create extension if not exists pg_cron;
 
 create or replace function auto_complete_orders() returns integer language plpgsql as $$
@@ -26,7 +26,7 @@ begin
     return done_count;
 end $$;
 
--- every hour, on the hour
+-- runs every hour
 select cron.schedule('auto-complete-orders', '0 * * * *', $$select auto_complete_orders()$$);
 
--- PHP backup (orders_auto_complete in includes/repo/orders.php) can simply run:  select auto_complete_orders();
+-- the php backup (orders_auto_complete) just calls: select auto_complete_orders();

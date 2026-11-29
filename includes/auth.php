@@ -1,12 +1,9 @@
 <?php
-/**
- * Login state and page guards. Owner: lead/back-end.
- *
- * Top of every customer-only page:   $user = require_login();
- * Top of every admin page/action:    $admin = require_admin();
- */
+// login stuff + page guards
+// customer pages: $user = require_login();
+// admin pages:    $admin = require_admin();
 
-/** The logged-in user's row, or null for guests. Logs out deactivated accounts. */
+// logged in user's row or null. also kicks out deactivated accounts
 function current_user(): ?array
 {
     static $loaded = false;
@@ -29,7 +26,7 @@ function current_user(): ?array
     return $user = $row;
 }
 
-/** Same as current_user() but never throws. For the layout, so an error page can still render. */
+// same thing but never throws, so the error page can still show the header
 function nav_user(): ?array
 {
     try {
@@ -57,7 +54,7 @@ function logout_user(): void
     session_regenerate_id(true);
 }
 
-/** Guests are sent to login and brought back afterwards. */
+// not logged in -> go to login, then come back here after
 function require_login(): array
 {
     $user = current_user();
@@ -71,7 +68,7 @@ function require_login(): array
     return $user;
 }
 
-/** Guests go to login; logged-in customers get 403. Checked on the server, every request. */
+// customers get a 403
 function require_admin(): array
 {
     $user = require_login();
@@ -81,7 +78,7 @@ function require_admin(): array
     return $user;
 }
 
-/** Login and register pages: send already-logged-in users away. */
+// for login/register pages
 function redirect_if_logged_in(): void
 {
     $user = current_user();

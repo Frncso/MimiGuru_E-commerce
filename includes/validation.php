@@ -1,16 +1,11 @@
 <?php
-/**
- * Server-side validation. HTML5 checks in the form are a convenience; this is the real check.
- *
- *   $errors = validate($_POST, [
- *       'username' => 'required|min:3|max:30|username',
- *       'email'    => 'required|email|max:120',
- *       'price'    => 'required|money',
- *   ]);
- *   if ($errors) { render('...', ['errors' => $errors, 'old' => $_POST]); return; }
- *
- * Returns ['field' => 'First error message', ...]; empty array means valid.
- */
+// server side validation (html required/maxlength can be bypassed so always check here too)
+//
+// $errors = validate($_POST, [
+//     'username' => 'required|min:3|max:30|username',
+//     'price'    => 'required|money',
+// ]);
+// empty array = no errors
 function validate(array $data, array $rules, array $labels = []): array
 {
     $errors = [];
@@ -23,8 +18,9 @@ function validate(array $data, array $rules, array $labels = []): array
 
         foreach ($rulesList as $rule) {
             [$name, $arg] = array_pad(explode(':', $rule, 2), 2, null);
+            // optional fields that are empty skip the other rules
             if ($isEmpty && $name !== 'required') {
-                continue; // optional and empty: skip other checks
+                continue;
             }
             $error = match ($name) {
                 'required' => $isEmpty ? "{$label} is required." : null,
@@ -50,7 +46,7 @@ function validate(array $data, array $rules, array $labels = []): array
     return $errors;
 }
 
-/** Print a field's error under an input:  <?= field_error($errors, 'email') ?> */
+// prints the error under an input, ex. field_error($errors, 'email')
 function field_error(array $errors, string $field): string
 {
     return isset($errors[$field]) ? '<p class="field-error">' . e($errors[$field]) . '</p>' : '';
