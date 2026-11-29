@@ -1,39 +1,39 @@
 # MimiGuru Crafts
 
-Online shop for MimiGuru Crafts' handmade crochet goods. Customers browse, add to cart, and order for pickup or delivery, paying by GCash/Maya QR or cash on pickup. The owner manages orders, inventory, categories and customers, and sees a 30-day sales report.
+Our online shop for MimiGuru Crafts (handmade crochet stuff). Customers can browse, add to cart, and order for pickup or delivery, then pay with GCash/Maya QR or cash on pickup. The owner can manage orders, products, categories and customers, and see sales for the last 30 days.
 
 Group 3 final project for WebDev and DbAd.
 
-**Stack:** PHP 8.2 (no framework), HTML/CSS/JS, PostgreSQL on Supabase (database + image storage), hosted on Render.
+**Built with:** PHP 8.2 (no framework), HTML/CSS/JS, Supabase (Postgres + image storage), hosted on Render.
 
 ## Demo accounts
 
-Made-up accounts for testing and grading. Created by `sql/05_seed.sql`.
+Fake accounts for testing (from `sql/05_seed.sql`):
 
 | Role | Username | Password |
 |---|---|---|
 | Admin (owner) | `owner` | `Owner#Mimi2026` |
 | Customer | `demo_buyer` | `Buyer#Mimi2026` |
 
-## Start here
+## Read these
 
-| Doc | For |
+| File | What's in it |
 |---|---|
-| [docs/SETUP.md](docs/SETUP.md) | Running it on your machine with XAMPP |
-| [docs/TASKS.md](docs/TASKS.md) | Who builds what, day by day (tickets in docs/tasks/) |
-| [docs/CONTRACTS.md](docs/CONTRACTS.md) | Routes, view variables, form fields, business rules |
-| [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Git workflow and code rules |
+| [docs/SETUP.md](docs/SETUP.md) | How to run it on your laptop with XAMPP |
+| [docs/TASKS.md](docs/TASKS.md) | Who's doing what and when (tickets are in docs/tasks/) |
+| [docs/CONTRACTS.md](docs/CONTRACTS.md) | Pages, what each view gets, form fields, rules |
+| [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Git and code rules |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Putting it online |
-| [docs/flowcharts/](docs/flowcharts/) | Customer, owner and roadmap flowcharts (Mermaid) |
+| [docs/flowcharts/](docs/flowcharts/) | Our flowcharts (Mermaid) |
 
-## Folder map
+## Folders
 
 ```
-config.php               settings (no secrets); reads env vars or config.local.php
-includes/                bootstrap, helpers, db, auth, validation, order rules, storage
-includes/repo/           all SQL, one file per area          (database dev)
-*.php, admin/, actions/  controllers and POST handlers       (back-end dev)
-views/, assets/          templates, CSS, JS                  (front-end dev)
-sql/                     schema, security, storage, cron, seed (run in order)
-dev/                     view previews with sample data (local only)
+config.php               settings (no passwords), reads env vars or config.local.php
+includes/                shared stuff: db, login, validation, helpers
+includes/repo/           all the SQL                     (DB)
+*.php, admin/, actions/  pages and form handlers         (BE)
+views/, assets/          HTML, CSS, JS                   (FE)
+sql/                     run these in order in Supabase
+dev/                     preview pages with fake data (local only)
 ```

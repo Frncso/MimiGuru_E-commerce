@@ -12,6 +12,26 @@ function config(string $key, $default = null)
     return $GLOBALS['app_config'][$key] ?? $default;
 }
 
+// which folder the site is in, ex. '/MimiGuru' on xampp, '' on render
+// compares the project folder with apache's htdocs folder
+function detect_base_url(): string
+{
+    $docRoot = realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
+    $appRoot = realpath(APP_ROOT);
+    if (!$docRoot || !$appRoot) {
+        return '';
+    }
+    $docRoot = rtrim(str_replace('\\', '/', $docRoot), '/');
+    $appRoot = str_replace('\\', '/', $appRoot);
+    if (stripos($appRoot, $docRoot) !== 0) {
+        return '';
+    }
+    return rtrim(substr($appRoot, strlen($docRoot)), '/');
+}
+
+$baseUrl = $GLOBALS['app_config']['BASE_URL'];
+$GLOBALS['app_config']['BASE_URL'] = ($baseUrl === null || $baseUrl === '') ? detect_base_url() : rtrim($baseUrl, '/');
+
 function is_local(): bool
 {
     return config('APP_ENV') === 'local';

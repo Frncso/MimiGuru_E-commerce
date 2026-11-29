@@ -1,38 +1,37 @@
 # Deploying
 
-## Where: Render (free Web Service, Docker)
+## Render (free web service)
 
-Picked because it allows outbound connections to Supabase, builds PHP with `pdo_pgsql` from our `Dockerfile`, gives HTTPS, and redeploys on every push to `main`.
+We use Render because it can connect to Supabase (InfinityFree can't, people on their forum say Postgres connections get blocked). It builds from our `Dockerfile`, gives us https, and redeploys every time we merge into `main`.
 
-Known limits on the free plan:
+Things to know about the free plan:
 
-- **Sleeps after 15 minutes without visitors.** The first visit after that takes about a minute. Open the site 2 minutes before the demo and before QA starts.
-- **The disk is wiped on every deploy and restart.** That's why product photos and QR images go to Supabase Storage, never to the server. It also means sessions reset: people get logged out after a restart. Carts of logged-in users are safe in the database.
-- 750 free instance hours a month per workspace, enough for one service running all month.
+- **It sleeps after 15 minutes with no visitors.** The first visit after that takes about a minute. Open the site a couple of minutes before the demo and before QA.
+- **The server's files reset on every deploy.** That's why photos and QR images go to Supabase Storage. It also means everyone gets logged out after a deploy, but carts of logged-in users are saved in the database so they're fine.
+- 750 free hours a month, enough for 1 site running all month.
 
-InfinityFree is not an option: users on its forum report that outbound `pdo_pgsql` connections to external databases fail.
-
-### First deploy (lead, about 10 minutes)
+### First time (Ezekiel)
 
 1. Push the repo to GitHub.
 2. render.com → New → Web Service → connect the GitHub repo.
-3. Runtime: **Docker**. Branch: `main`. Instance type: **Free**.
-4. Environment variables (Environment tab), same names as `config.local.php`:
-   `APP_ENV=production`, `BASE_URL` (leave empty), `DB_HOST`, `DB_PORT=5432`, `DB_NAME=postgres`, `DB_USER`, `DB_PASS`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `STORE_QR_URL`
-5. Create. When the build finishes, open `https://<service>.onrender.com/health.php`. You want `"database": "ok …"`.
-6. Log in with both demo accounts. Open `/admin/` as the customer: it must show 403.
+3. Runtime **Docker**, branch `main`, instance type **Free**.
+4. Environment tab, same names as `config.local.php`:
+   `APP_ENV=production`, `DB_HOST`, `DB_PORT=5432`, `DB_NAME=postgres`, `DB_USER`, `DB_PASS`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `STORE_QR_URL`
+   (no need for `BASE_URL`, it figures it out)
+5. Create it. When it's done, open `https://<name>.onrender.com/health.php`. It should say `"database": "ok …"`.
+6. Log in with both demo accounts. As the customer, `/admin/` should show 403.
 
-After that, every merge to `main` deploys by itself. Check `/health.php` after each one.
+After that, every merge to `main` deploys by itself. Open `/health.php` after each one.
 
-## Backup host: alwaysdata (free plan)
+## Backup: alwaysdata (free)
 
-Use it only if Render fails. Classic PHP hosting (Apache, `.htaccess`, SSH/SFTP), 1 GB disk, always on, no credit card. Site address is `<account>.alwaysdata.net` (no custom domain on free). Whether its free plan allows outbound connections to Supabase isn't documented: upload the project and open `/health.php` before relying on it. Settings go in `config.local.php` on the server, because there's no environment-variable screen on that plan.
+Only if Render doesn't work out. It's normal PHP hosting (Apache, `.htaccess`, SFTP), 1 GB, always on, no credit card. The address is `<account>.alwaysdata.net`. We don't know yet if it can connect to Supabase, so upload it and check `/health.php` first. There are no environment variables on the free plan, so put the settings in `config.local.php` on the server.
 
-## Before submission (Dec 6)
+## Before we submit (Dec 6)
 
-- [ ] `/health.php` OK on the live URL
-- [ ] Both demo accounts work on the live URL
-- [ ] Images, CSS and JS load (check the browser console for 404s)
-- [ ] Database export saved for submission (database dev)
-- [ ] Live URL, demo accounts and setup steps sent to Eichii for the docs
-- [ ] Supabase project opened in the last week, so it isn't paused on presentation day
+- [ ] `/health.php` is ok on the live site
+- [ ] Both demo accounts work on the live site
+- [ ] Images, CSS and JS load (no 404s in the browser console)
+- [ ] Database export saved (Christian)
+- [ ] Live URL, demo accounts and setup steps sent to Eichii
+- [ ] Opened the Supabase project in the last week so it isn't paused on presentation day

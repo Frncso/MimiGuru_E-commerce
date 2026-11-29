@@ -1,13 +1,22 @@
-/* TODO(FE): change these colors to our palette from the docs
-   if you rename a class, rename it in the views too */
+/* colors from the MIMIGURU tab (Rustic Thicket, Butternut Blaze, Bark & Bourbon)
+   NOT FINAL. this is just our default until the FE designers decide,
+   so change the --color-* lines freely. the --mimi-* ones are the raw palette */
 :root {
-    --color-bg: #fbf8f6;
+    --mimi-rustic-thicket: #524e26;
+    --mimi-butternut-blaze: #e6af48;
+    --mimi-bark-bourbon: #5c3f15;
+    --mimi-harvest-gold: #a57b38;   /* in the palette pic too, not picked yet */
+
+    --color-bg: #fbf7ef;
     --color-surface: #ffffff;
-    --color-text: #2b2228;
-    --color-muted: #6f646b;
-    --color-primary: #b0507a;
+    --color-text: #2e2416;
+    --color-muted: #6e6455;
+    --color-primary: var(--mimi-bark-bourbon);
     --color-primary-text: #ffffff;
-    --color-border: #e8dfe3;
+    --color-accent: var(--mimi-butternut-blaze);
+    --color-accent-text: #2e2416;
+    --color-secondary: var(--mimi-rustic-thicket);
+    --color-border: #e7dcc8;
     --color-success: #2f7d4f;
     --color-error: #b3261e;
     --color-info: #2f5d8a;
@@ -31,9 +40,12 @@ h1, h2, h3 { line-height: 1.2; }
 .brand { font-weight: 700; font-size: 1.2rem; text-decoration: none; color: var(--color-text); }
 .main-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .main-nav a { text-decoration: none; color: var(--color-text); }
-.badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--color-primary); color: var(--color-primary-text); font-size: 0.75rem; text-align: center; }
+.badge { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--color-accent); color: var(--color-accent-text); font-size: 0.75rem; text-align: center; }
 .inline-form { display: inline; margin: 0; }
 .site-footer { border-top: 1px solid var(--color-border); padding-block: 20px; color: var(--color-muted); font-size: 0.9rem; }
+.footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+.socials { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.socials a { color: var(--color-secondary); }
 
 /* Buttons */
 .button { display: inline-block; padding: 10px 18px; border: 0; border-radius: var(--radius); background: var(--color-primary); color: var(--color-primary-text); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }

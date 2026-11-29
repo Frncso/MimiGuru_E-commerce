@@ -9,6 +9,7 @@ $cartCount = cart_badge_count($navUser);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="MimiGuru Crafts is a small handmade crochet business offering thoughtfully crafted and custom products for everyday use and gifts.">
     <title><?= e($title) ?></title>
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
@@ -44,7 +45,14 @@ $cartCount = cart_badge_count($navUser);
 </main>
 
 <footer class="site-footer">
-    <div class="container">© <?= date('Y') ?> MimiGuru Crafts</div>
+    <div class="container footer-row">
+        <span>© <?= date('Y') ?> MimiGuru Crafts</span>
+        <ul class="socials">
+            <?php foreach (config('SOCIALS', []) as $name => $link): ?>
+                <li><a href="<?= e($link) ?>" target="_blank" rel="noopener"><?= e($name) ?></a></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
 </footer>
 <script src="<?= asset('js/app.js') ?>"></script>
 </body>

@@ -14,7 +14,7 @@ $env = static function (string $key, $default = null) use ($local) {
 
 return [
     'APP_ENV'  => $env('APP_ENV', 'local'),          // local or production
-    'BASE_URL' => rtrim((string) $env('BASE_URL', ''), '/'), // '/MimiGuru' on xampp, empty on render
+    'BASE_URL' => $env('BASE_URL', null),            // leave empty, bootstrap.php figures it out
 
     // supabase -> Connect -> Session pooler (not the direct one)
     'DB_HOST' => $env('DB_HOST', ''),
@@ -29,4 +29,13 @@ return [
 
     // the store's open-amount QR, used when the order isn't just 1 piece of 1 product
     'STORE_QR_URL' => $env('STORE_QR_URL', ''),
+
+    // the shop's pages (from the MIMIGURU tab). public links, ok to be on github
+    // footer shows these, and reviews go to the facebook page
+    'SOCIALS' => [
+        'Facebook'  => 'https://www.facebook.com/share/18S4sE4muv/',
+        'Instagram' => 'https://www.instagram.com/mimiguru.crafts',
+        'TikTok'    => 'https://www.tiktok.com/@mimigurucrafts',
+        'RaketPH'   => 'https://raket.ph/mimigurucrafts',
+    ],
 ];

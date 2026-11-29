@@ -72,7 +72,7 @@ return [
     'cart'                  => ['items' => $cartItems, 'total' => '1050.00', 'isGuest' => false],
     'checkout'              => ['items' => $cartItems, 'total' => '1050.00', 'mode' => 'cart', 'addresses' => [$address], 'user' => $user,
                                 'paymentQr' => ['url' => null, 'fixed_amount' => false], 'errors' => [], 'old' => []],
-    'orders/index'          => ['orders' => array_map(fn ($o) => $o + ['actions' => order_next_statuses($o, 'customer')], $orders), 'facebookUrl' => 'https://www.facebook.com/'],
+    'orders/index'          => ['orders' => array_map(fn ($o) => $o + ['actions' => order_next_statuses($o, 'customer')], $orders), 'facebookUrl' => config('SOCIALS')['Facebook']],
     'profile'               => ['user' => $user, 'addresses' => [$address], 'errors' => [], 'old' => []],
     'admin/dashboard'       => ['admin' => $user + ['first_name' => 'Mimi'], 'stats' => ['sales_this_month' => '5230.00', 'pending_count' => 1, 'to_fulfil_count' => 2, 'low_stock_count' => 2],
                                 'orders' => array_map(fn ($o) => $o + ['actions' => order_next_statuses($o, 'admin')], $orders), 'statusFilter' => null],

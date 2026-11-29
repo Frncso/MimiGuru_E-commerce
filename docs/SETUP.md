@@ -1,29 +1,24 @@
-# Local setup (XAMPP on Windows)
+# Running it on your laptop (XAMPP)
 
-About 15 minutes. Do this once.
+Takes around 15 minutes, only once.
 
 ## 1. Get the code
 
-Clone the GitHub repo into `E:\xampp\htdocs\MimiGuru` (or your own `htdocs\MimiGuru`), so the site opens at `http://localhost/MimiGuru/`.
+Clone the repo into `htdocs\MimiGuru` so it opens at `http://localhost/MimiGuru/`. Any other folder name works too, the site figures out its own folder.
 
-## 2. Turn on PostgreSQL in XAMPP's PHP
+## 2. Turn on Postgres in XAMPP
 
-XAMPP ships with the Postgres driver switched off.
+XAMPP has it turned off by default.
 
-1. Open `E:\xampp\php\php.ini` (XAMPP Control Panel → Apache → Config → PHP (php.ini)).
-2. Find these two lines and remove the `;` at the start:
+1. Open `php.ini` (XAMPP Control Panel → Apache → Config → PHP (php.ini)).
+2. Find these 2 lines and delete the `;` at the start:
    ```
    extension=pdo_pgsql
    extension=pgsql
    ```
-3. Image uploads to Supabase use HTTPS through curl. If uploads fail with "SSL certificate problem", download `cacert.pem` from https://curl.se/docs/caextract.html into `E:\xampp\php\extras\ssl\` and set:
-   ```
-   curl.cainfo = "E:\xampp\php\extras\ssl\cacert.pem"
-   openssl.cafile = "E:\xampp\php\extras\ssl\cacert.pem"
-   ```
-4. Restart Apache in the XAMPP Control Panel.
+3. Restart Apache.
 
-Check it worked:
+Check:
 
 ```powershell
 E:\xampp\php\php.exe -m | Select-String pgsql
@@ -31,25 +26,32 @@ E:\xampp\php\php.exe -m | Select-String pgsql
 
 You should see `pdo_pgsql` and `pgsql`.
 
+If image uploads later say "SSL certificate problem": download `cacert.pem` from https://curl.se/docs/caextract.html into `E:\xampp\php\extras\ssl\`, add these to php.ini, and restart Apache:
+
+```
+curl.cainfo = "E:\xampp\php\extras\ssl\cacert.pem"
+openssl.cafile = "E:\xampp\php\extras\ssl\cacert.pem"
+```
+
 ## 3. Add your settings
 
 ```powershell
 Copy-Item config.local.sample.php config.local.php
 ```
 
-Fill `config.local.php` with the values the lead sends you privately. Where they come from:
+Fill it in with what Ezekiel sends you by DM. Where they come from in Supabase:
 
-| Setting | Supabase dashboard |
+| Setting | Where |
 |---|---|
-| `DB_HOST`, `DB_PORT`, `DB_USER` | Connect → **Session pooler** (not "Direct connection": that one needs IPv6) |
-| `DB_PASS` | The database password chosen when the project was created |
+| `DB_HOST`, `DB_PORT`, `DB_USER` | Connect → **Session pooler** (NOT direct connection) |
+| `DB_PASS` | the database password from when the project was made |
 | `SUPABASE_URL` | Project Settings → API → Project URL |
-| `SUPABASE_SECRET_KEY` | Project Settings → API Keys → secret / `service_role` key. **Server only. Never in JavaScript, never in Git.** |
-| `STORE_QR_URL` | Public URL of the store QR in the `payment-qr` bucket |
+| `SUPABASE_SECRET_KEY` | Project Settings → API Keys → secret / service_role key. Server only, never in JS or Git |
+| `STORE_QR_URL` | link of the store QR in the `payment-qr` bucket |
 
-`config.local.php` is in `.gitignore`. Run `git status` before every commit to make sure it never shows up.
+`config.local.php` is git-ignored. Still, check GitHub Desktop before every commit. It should never show up there.
 
-## 4. Check the connection
+## 4. Check it
 
 Open `http://localhost/MimiGuru/health.php`. You want:
 
@@ -59,19 +61,21 @@ Open `http://localhost/MimiGuru/health.php`. You want:
 "tables": 8
 ```
 
-Then log in at `http://localhost/MimiGuru/login` with a demo account from the README.
+Then log in with a demo account from the README.
 
-## 5. Front-end only: preview views without a database
+## FE: no database needed
 
-`http://localhost/MimiGuru/dev/preview.php` renders every view with sample data from `dev/fixtures.php`.
+`http://localhost/MimiGuru/dev/preview.php` shows every view with fake data.
 
-## Troubleshooting
+## Problems
 
 | You see | Fix |
 |---|---|
-| `could not find driver` | Step 2: extension still commented out, or Apache not restarted |
-| `Network is unreachable` / timeout | You used the Direct connection host. Use the Session pooler host. |
-| `password authentication failed` | `DB_USER` must be the pooler username, `postgres.<project-ref>`, not just `postgres` |
-| `Tenant or user not found` | Wrong region in the pooler host. Copy it again from Connect → Session pooler. |
-| Every page is 404 except `index.php` | `mod_rewrite` off: in `E:\xampp\apache\conf\httpd.conf` make sure `LoadModule rewrite_module` has no `#`, and `AllowOverride All` is set for htdocs |
-| Project is "paused" | Supabase pauses free projects after a week without activity. Restore it from the dashboard. |
+| `could not find driver` | step 2 again, and restart Apache |
+| `Network is unreachable` or it times out | you used the direct connection host, use the Session pooler one |
+| `password authentication failed` | `DB_USER` should be `postgres.<project-ref>`, not just `postgres` |
+| `Tenant or user not found` | wrong region in the host, copy it again from Session pooler |
+| "isn't built yet" page | normal, that page's ticket isn't done yet |
+| a page you just built says Not Found | check the route is in `.htaccess`, and that `LoadModule rewrite_module` in `E:\xampp\apache\conf\httpd.conf` has no `#` in front |
+| links go to `localhost/products` instead of `localhost/MimiGuru/products` | add `'BASE_URL' => '/MimiGuru'` to `config.local.php` |
+| project is "paused" | Supabase pauses free projects after a week of no use, restore it in the dashboard |

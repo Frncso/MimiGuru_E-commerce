@@ -30,7 +30,7 @@ If something you need isn't done yet, message the person who owns it instead of 
 
 **To do**
 
-- [ ] Put our palette in the :root colors in app.css
+- [ ] The palette is already in app.css as a default (--mimi-* colors). Change the --color-* lines once the designers decide
 - [ ] Header and footer (best guess until the mockup comes)
 - [ ] Style the forms, buttons and flash messages
 
