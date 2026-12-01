@@ -13,7 +13,7 @@ function dashboard_stats(): array
 }
 
 // exactly 30 rows (oldest first, ending today), days with no sales = 0
-// tip: generate_series + left join
+// just: select * from v_sales_30_days (dashboard_stats: select * from v_dashboard_stats)
 // rows: day (Y-m-d), order_count, total
 function sales_last_30_days(): array
 {

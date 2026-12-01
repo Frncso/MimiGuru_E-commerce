@@ -27,14 +27,14 @@ If something you need isn't done yet, message the person who owns it instead of 
 
 - **When:** Mon Nov 30
 - **Hours (rough):** 3
-- **Files:** `sql/01_schema.sql ... 05_seed.sql`
+- **Files:** `sql/01_schema.sql ... 08_seed.sql`
 - **Others waiting on this:** DB-02 (Upload the QR images), DB-03 (Catalog functions), DB-04 (Cart functions), DB-06 (Addresses and profile update), BE-01 (Repo, Render, and credentials)
 
 **To do**
 
 - [ ] Make the Supabase project (region: Singapore), invite Ezekiel
-- [ ] Compare sql/01_schema.sql with Sebastian's ERD, fix names if needed
-- [ ] Run 01 to 05 in the SQL Editor, in order
+- [ ] Run 01 to 08 in the SQL Editor, in order (06 needs Storage, 07 needs pg_cron turned on)
+- [ ] Read sql/README.md: most repo functions are now 1 line that calls a SQL function or view
 - [ ] Send Ezekiel the connection info by DM (not the GC)
 
 **Done when:** health.php says database ok and tables 8, and the demo accounts can log in

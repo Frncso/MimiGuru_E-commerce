@@ -33,51 +33,44 @@ from (values
 join categories c on c.name = p.category;
 
 -- 3 sample orders so the dashboard and sales report aren't empty
+-- made with the real functions (the triggers only let orders start as pending), then moved back in time
 do $$
 declare
     buyer   bigint := (select id from users where username = 'demo_buyer');
     admin   bigint := (select id from users where username = 'owner');
-    bear    products%rowtype;
-    chain   products%rowtype;
-    tote    products%rowtype;
+    bear    bigint := (select id from products where name = 'Mimi Bear Plushie (Small)');
+    chain   bigint := (select id from products where name = 'Mini Bear Keychain');
+    tote    bigint := (select id from products where name = 'Granny Square Tote');
     o1 bigint; o2 bigint; o3 bigint;
 begin
-    select * into bear  from products where name = 'Mimi Bear Plushie (Small)';
-    select * into chain from products where name = 'Mini Bear Keychain';
-    select * into tote  from products where name = 'Granny Square Tote';
-
     -- completed pickup order, 5 days ago
-    insert into orders (user_id, status, fulfillment, payment_method, recipient_name, phone, total, placed_at, status_changed_at, completed_at)
-    values (buyer, 'completed', 'pickup', 'cash_pickup', 'Juana Dela Cruz', '09170000002', bear.price * 2 + chain.price,
-            now() - interval '6 days', now() - interval '5 days', now() - interval '5 days')
-    returning id into o1;
-    insert into order_items (order_id, product_id, product_name, unit_price, qty, line_total, buyer_note) values
-      (o1, bear.id,  bear.name,  bear.price,  2, bear.price * 2, 'One pink ribbon, one blue please'),
-      (o1, chain.id, chain.name, chain.price, 1, chain.price,    '');
-    insert into order_status_log (order_id, from_status, to_status, changed_by, changed_at) values
-      (o1, null, 'pending', buyer, now() - interval '6 days'),
-      (o1, 'pending', 'preparing', admin, now() - interval '6 days' + interval '2 hours'),
-      (o1, 'preparing', 'ready_for_pickup', admin, now() - interval '5 days' - interval '3 hours'),
-      (o1, 'ready_for_pickup', 'completed', admin, now() - interval '5 days');
+    o1 := order_place(buyer, 'pickup', 'cash_pickup', null, 'Juana Dela Cruz', '09170000002', null, '',
+        jsonb_build_array(
+            jsonb_build_object('product_id', bear,  'qty', 2, 'buyer_note', 'One pink ribbon, one blue please'),
+            jsonb_build_object('product_id', chain, 'qty', 1)), false);
+    perform order_set_status(o1, 'pending', 'preparing', admin, 'admin');
+    perform order_set_status(o1, 'preparing', 'ready_for_pickup', admin, 'admin');
+    perform order_set_status(o1, 'ready_for_pickup', 'completed', admin, 'admin');
+    update orders set placed_at = now() - interval '6 days', status_changed_at = now() - interval '5 days',
+                      completed_at = now() - interval '5 days'
+     where id = o1;
+    update order_status_log set changed_at = now() - case to_status
+            when 'pending'          then interval '6 days'
+            when 'preparing'        then interval '6 days' - interval '2 hours'
+            when 'ready_for_pickup' then interval '5 days' + interval '3 hours'
+            else interval '5 days' end
+     where order_id = o1;
 
     -- delivery order being prepared
-    insert into orders (user_id, status, fulfillment, payment_method, payment_ref, recipient_name, phone, address_text, delivery_notes, total, placed_at, status_changed_at)
-    values (buyer, 'preparing', 'delivery', 'ewallet', '1009 234 567890', 'Juana Dela Cruz', '09170000002',
-            '12 Sampaguita St, Brgy San Roque, Marikina, Metro Manila 1801', 'Leave with the guard', tote.price,
-            now() - interval '1 day', now() - interval '20 hours')
-    returning id into o2;
-    insert into order_items (order_id, product_id, product_name, unit_price, qty, line_total) values
-      (o2, tote.id, tote.name, tote.price, 1, tote.price);
-    insert into order_status_log (order_id, from_status, to_status, changed_by, changed_at) values
-      (o2, null, 'pending', buyer, now() - interval '1 day'),
-      (o2, 'pending', 'preparing', admin, now() - interval '20 hours');
+    o2 := order_place(buyer, 'delivery', 'ewallet', '1009 234 567890', 'Juana Dela Cruz', '09170000002',
+        '12 Sampaguita St, Brgy San Roque, Marikina, Metro Manila 1801', 'Leave with the guard',
+        jsonb_build_array(jsonb_build_object('product_id', tote, 'qty', 1)), false);
+    perform order_set_status(o2, 'pending', 'preparing', admin, 'admin');
+    update orders set placed_at = now() - interval '1 day', status_changed_at = now() - interval '20 hours' where id = o2;
+    update order_status_log set changed_at = now() - case to_status when 'pending' then interval '1 day' else interval '20 hours' end
+     where order_id = o2;
 
     -- fresh pending order
-    insert into orders (user_id, status, fulfillment, payment_method, payment_ref, recipient_name, phone, total)
-    values (buyer, 'pending', 'pickup', 'ewallet', '1009 876 543210', 'Juana Dela Cruz', '09170000002', chain.price * 3)
-    returning id into o3;
-    insert into order_items (order_id, product_id, product_name, unit_price, qty, line_total) values
-      (o3, chain.id, chain.name, chain.price, 3, chain.price * 3);
-    insert into order_status_log (order_id, from_status, to_status, changed_by) values
-      (o3, null, 'pending', buyer);
+    o3 := order_place(buyer, 'pickup', 'ewallet', '1009 876 543210', 'Juana Dela Cruz', '09170000002', null, '',
+        jsonb_build_array(jsonb_build_object('product_id', chain, 'qty', 3)), false);
 end $$;

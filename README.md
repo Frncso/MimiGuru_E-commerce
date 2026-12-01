@@ -8,7 +8,7 @@ Group 3 final project for WebDev and DbAd.
 
 ## Demo accounts
 
-Fake accounts for testing (from `sql/05_seed.sql`):
+Fake accounts for testing (from `sql/08_seed.sql`):
 
 | Role | Username | Password |
 |---|---|---|

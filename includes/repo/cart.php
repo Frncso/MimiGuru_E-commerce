@@ -14,7 +14,7 @@ function cart_count(int $userId): int
     todo('cart_count (DB)');
 }
 
-// insert or add to the qty, but never more than the stock
+// insert or add to the qty, but never more than the stock -> select cart_add(...)
 // replace the note only if a new one is given. returns the qty after
 function cart_add(int $userId, int $productId, int $qty, string $note = ''): int
 {

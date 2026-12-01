@@ -16,7 +16,7 @@ function address_find(int $id, int $userId): ?array
 }
 
 // $id null = insert, else update (only if it's theirs)
-// if is_default is true, unset is_default on their other addresses
+// if is_default is true, unset is_default on their other addresses -> select address_save(...)
 function address_save(int $userId, array $data, ?int $id = null): int
 {
     todo('address_save (DB)');

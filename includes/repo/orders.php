@@ -14,12 +14,10 @@ class OutOfStockException extends RuntimeException
     }
 }
 
-// do all of this in ONE transaction (db_transaction):
-// 1. per item: UPDATE products SET stock = stock - :qty WHERE id = :id AND is_active AND stock >= :qty
-//    if 0 rows changed -> throw OutOfStockException (rolls back everything)
-// 2. insert into orders, status pending. compute the total from the db prices, not from the form
-// 3. insert order_items, copy the product name and price
-// 4. insert into order_status_log (null -> pending)
+// the database does all of it: select order_place(...) from sql/04_functions.sql
+// pass $lines as json, p_clear_cart = true for cart checkout, false for buy now
+// SQLSTATE MG001 = not enough stock, DETAIL has {"product_name", "available"} -> throw OutOfStockException
+// SQLSTATE MG003 = bad input, the message is already readable, show it as a flash
 //
 // $header: fulfillment, payment_method, payment_ref, recipient_name, phone, address_text, delivery_notes
 // $lines: [['product_id' => 3, 'qty' => 2, 'buyer_note' => '...'], ...]
@@ -52,11 +50,9 @@ function orders_admin_list(?string $status = null, int $limit = 100): array
     todo('orders_admin_list (DB)');
 }
 
-// controller already checked order_can_transition(). in one transaction:
-// UPDATE orders SET status = :to, status_changed_at = now() (+ completed_at if completed)
-//   WHERE id = :id AND status = :from   <- 0 rows means someone changed it first, return false
-// insert into order_status_log
-// if cancelled, put the qty back in products.stock
+// controller already checked order_can_transition(). then just:
+// select order_set_status(:id, :from, :to, :actor_id, :role)   role = 'admin' or 'customer'
+// false = someone changed it first. the triggers log it and restock cancelled orders
 // $actorId null = system
 function order_set_status(int $orderId, string $from, string $to, ?int $actorId): bool
 {
