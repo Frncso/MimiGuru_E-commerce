@@ -22,6 +22,7 @@ return [
     'DB_NAME' => $env('DB_NAME', 'postgres'),
     'DB_USER' => $env('DB_USER', ''),                // postgres.<project-ref>
     'DB_PASS' => $env('DB_PASS', ''),
+    'DB_SSLMODE' => $env('DB_SSLMODE', 'require'),   // supabase needs require, your own local postgres uses disable
 
     // for image uploads. keep the secret key on the server only
     'SUPABASE_URL'        => rtrim((string) $env('SUPABASE_URL', ''), '/'),

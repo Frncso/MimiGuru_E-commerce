@@ -15,7 +15,7 @@ $started = microtime(true);
 try {
     db_value('SELECT 1');
     $checks['database'] = 'ok (' . round((microtime(true) - $started) * 1000) . ' ms)';
-    $checks['tables'] = (int) db_value("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'");
+    $checks['tables'] = (int) db_value("SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'");
 } catch (Throwable $e) {
     $checks['database'] = 'FAILED: ' . (is_local() ? $e->getMessage() : get_class($e) . ' (set APP_ENV=local to see details)');
 }

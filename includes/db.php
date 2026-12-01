@@ -16,10 +16,11 @@ function db(): PDO
     }
 
     $dsn = sprintf(
-        'pgsql:host=%s;port=%s;dbname=%s;sslmode=require',
+        'pgsql:host=%s;port=%s;dbname=%s;sslmode=%s',
         config('DB_HOST'),
         config('DB_PORT'),
-        config('DB_NAME')
+        config('DB_NAME'),
+        config('DB_SSLMODE')
     );
 
     $pdo = new PDO($dsn, config('DB_USER'), config('DB_PASS'), [

@@ -35,6 +35,7 @@ If something you need isn't done yet, message the person who owns it instead of 
 - [ ] Make the Supabase project (region: Singapore), invite Ezekiel
 - [ ] Run 01 to 08 in the SQL Editor, in order (06 needs Storage, 07 needs pg_cron turned on)
 - [ ] Read sql/README.md: most repo functions are now 1 line that calls a SQL function or view
+- [ ] Set up your own local copy too (docs/SETUP.md, option A) so you can test without touching Supabase
 - [ ] Send Ezekiel the connection info by DM (not the GC)
 
 **Done when:** health.php says database ok and tables 8, and the demo accounts can log in

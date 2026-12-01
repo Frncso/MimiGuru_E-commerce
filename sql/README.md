@@ -15,6 +15,19 @@ Run these in the Supabase SQL Editor, in order:
 | `07_cron.sql` | Auto-complete every hour (turn on pg_cron first) |
 | `08_seed.sql` | Demo accounts, products and 3 sample orders |
 
+Supabase already has all of these. Don't run them there again, 01 wipes the data.
+
+## On your own laptop
+
+`local_setup.sql` runs 01 to 05 and 08 in one go (06 and 07 only work on Supabase). Full steps in [docs/SETUP.md](../docs/SETUP.md), option A.
+
+```powershell
+createdb -U postgres mimiguru
+psql -U postgres -d mimiguru -f sql/local_setup.sql
+```
+
+Run the second line again any time to reset your local copy.
+
 ## Triggers
 
 - `updated_at` stays current on users, addresses and products

@@ -19,7 +19,7 @@ Fake accounts for testing (from `sql/08_seed.sql`):
 
 | File | What's in it |
 |---|---|
-| [docs/SETUP.md](docs/SETUP.md) | How to run it on your laptop with XAMPP |
+| [docs/SETUP.md](docs/SETUP.md) | How to run it on your laptop: XAMPP plus your own Postgres or the shared Supabase |
 | [docs/TASKS.md](docs/TASKS.md) | Who's doing what and when (tickets are in docs/tasks/) |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | Pages, what each view gets, form fields, rules |
 | [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Git and code rules |
