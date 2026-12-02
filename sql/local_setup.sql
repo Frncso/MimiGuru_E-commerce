@@ -1,5 +1,6 @@
 -- builds the whole database on your own laptop in one go (see docs/SETUP.md, option A)
 -- same as supabase, minus the image buckets (06) and pg_cron (07), those only exist on supabase
+-- plus 09_test_data.sql: more products, customers and orders so you can click around like a real buyer
 -- run it from the repo folder:
 --   psql -U postgres -d mimiguru -f sql/local_setup.sql
 -- running it again wipes your local data and starts fresh
@@ -24,6 +25,7 @@ end $$;
 \ir 04_functions.sql
 \ir 05_security.sql
 \ir 08_seed.sql
+\ir 09_test_data.sql
 
 \echo 'Done. Tables:'
 select count(*) as tables from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE';

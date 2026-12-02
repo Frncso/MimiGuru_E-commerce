@@ -2,6 +2,19 @@
 
 Takes around 20 to 30 minutes, only once.
 
+## Short version (most of us)
+
+1. Clone the repo into `htdocs\MimiGuru` (step 1).
+2. In `php.ini`, remove the `;` in front of `extension=pdo_pgsql` and `extension=pgsql`, then restart Apache (step 2).
+3. Install PostgreSQL 17 and write down the password you pick (step 3A).
+4. In PowerShell, in the repo folder, run `powershell -ExecutionPolicy Bypass -File dev\setup-local-db.ps1`. Type that password when it asks.
+5. Start Apache, open `http://localhost/MimiGuru/health.php` and check it says `"tables": 8` (step 4).
+6. Log in as `demo_buyer` / `Buyer#Mimi2026` and click around.
+
+Your other XAMPP projects that use MySQL and phpMyAdmin keep working. See "Other projects that use MySQL" below.
+
+The long version is below, if something goes wrong or you'd rather do it by hand.
+
 There are 2 ways to get a database. Pick one:
 
 | | A) Your own Postgres | B) The shared Supabase database |
@@ -11,7 +24,7 @@ There are 2 ways to get a database. Pick one:
 | Can you break it | only your copy, reset anytime | everyone sees it, be careful |
 | Setup | install PostgreSQL 17 (step 3A) | Ezekiel DMs you the login (step 3B) |
 
-Our project used to be MySQL/MariaDB in XAMPP. **We don't use MySQL anymore.** The XAMPP MySQL button can stay off. phpMyAdmin won't see our database.
+Our project used to be MySQL/MariaDB in XAMPP. **This project doesn't use MySQL anymore.** The XAMPP MySQL button can stay off for MimiGuru, and phpMyAdmin won't see our database (use pgAdmin or `psql` instead).
 
 ## 1. Get the code
 
@@ -57,7 +70,15 @@ Supabase runs version 17, so use the same one.
    - **Stack Builder** at the end: untick it, we don't need it.
 3. pgAdmin 4 gets installed too. That's the Postgres version of phpMyAdmin.
 
-Postgres starts by itself with Windows, you don't start it from XAMPP.
+Or install it from PowerShell (the same installer, it still asks for the password):
+
+```powershell
+winget install --id PostgreSQL.PostgreSQL.17 --exact
+```
+
+Windows asks "allow this app to make changes?". Say Yes, the installer needs it.
+
+Postgres starts by itself with Windows, you don't start it from XAMPP. It's a separate program on port 5432, so it doesn't clash with XAMPP's MySQL (port 3306).
 
 ### Let PowerShell find `psql`
 
@@ -74,6 +95,18 @@ psql --version
 ```
 
 It should say `psql (PostgreSQL) 17.x`.
+
+### The quick way: 1 script
+
+From the repo folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File dev\setup-local-db.ps1
+```
+
+It asks for your Postgres password, makes the `mimiguru` database, loads all our SQL with test data, and writes `config.local.php` for you. Then skip to step 4. Run it again any time to reset to fresh test data. It finds `psql` by itself, so you don't need the PATH step above for this.
+
+The steps below do the same thing by hand.
 
 ### Make the database and load our SQL
 
@@ -92,9 +125,9 @@ Open PowerShell **in the repo folder** (`htdocs\MimiGuru`). Each command asks fo
    ```powershell
    psql -U postgres -d mimiguru -c "select id, username, role from users"
    ```
-   You should see `owner` and `demo_buyer`.
+   You should see `owner`, `demo_buyer` and 6 test customers.
 
-`sql/local_setup.sql` runs files 01 to 05 and 08 for you, in order. It skips 06 (image buckets) and 07 (pg_cron) because those only exist on Supabase. Without pg_cron, orders don't auto-complete after 7 days on your laptop. The PHP backup (`orders_auto_complete()`) still works.
+`sql/local_setup.sql` runs files 01 to 05, 08 and 09 for you, in order. 09 is extra test data (more products, customers and orders) that only goes on laptops. It skips 06 (image buckets) and 07 (pg_cron) because those only exist on Supabase. Without pg_cron, orders don't auto-complete after 7 days on your laptop. The PHP backup (`orders_auto_complete()`) still works.
 
 ### Reset your database
 
@@ -113,7 +146,7 @@ psql -U postgres -d mimiguru -f sql/local_setup.sql
    create role anon nologin;
    create role authenticated nologin;
    ```
-4. For each of these files, in this order: **01, 02, 03, 04, 05, 08**:
+4. For each of these files, in this order: **01, 02, 03, 04, 05, 08, 09**:
    Open File (folder icon) → pick the file in `sql/` → run it (F5) → wait for "Query returned successfully".
 5. Don't run 06 and 07 locally.
 
@@ -178,6 +211,28 @@ Start Apache in XAMPP (MySQL can stay off), then open `http://localhost/MimiGuru
 
 Then open `http://localhost/MimiGuru/` and log in with a demo account from the README.
 
+What to try as a buyer (`demo_buyer` / `Buyer#Mimi2026`):
+
+- **Products:** search, filter, add to cart, change qty in the cart
+- **Orders:** one order in every status. Cancel the pending one, confirm the one that's out for delivery
+- **Profile:** edit your details, add/edit/delete addresses, set a default, change your password
+
+Checkout isn't built yet, so new orders can't be placed from the site. Reset the database (run the script again) to get the test orders back.
+
+## Other projects that use MySQL / phpMyAdmin
+
+You don't have to undo anything. MimiGuru and your MySQL projects can live in the same XAMPP:
+
+- **The `php.ini` change only adds Postgres.** `mysqli` and `pdo_mysql` are still on, so PHP sites that use MySQL work like before.
+- **Postgres and MySQL don't share anything.** Postgres runs on its own as a Windows service (port 5432). MySQL/MariaDB is still the MySQL button in XAMPP (port 3306). Both can run at the same time.
+- **phpMyAdmin works like before.** Press Start on MySQL in the XAMPP Control Panel, then open `http://localhost/phpmyadmin`. It just won't show MimiGuru, which is in Postgres.
+
+So for another project: start MySQL in XAMPP and go. For MimiGuru: start Apache (Postgres is already running).
+
+Want to save memory when you're not working on MimiGuru? Windows search → Services → `postgresql-x64-17` → Stop. Set "Startup type" to Manual if you don't want it starting with Windows. Start it again from the same place before working on MimiGuru.
+
+Want XAMPP exactly like before? Put the `;` back in front of `extension=pdo_pgsql` and `extension=pgsql` in `php.ini` and restart Apache. MimiGuru will stop working until you remove them again. To remove Postgres completely, uninstall "PostgreSQL 17" from Windows Settings → Apps.
+
 ## FE: no database needed
 
 `http://localhost/MimiGuru/dev/preview.php` shows every view with fake data.
@@ -200,6 +255,9 @@ Tired of typing the password? Set it for the current PowerShell window only: `$e
 | You see | Fix |
 |---|---|
 | `could not find driver` | step 2 again, and restart Apache |
+| `setup-local-db.ps1 cannot be loaded because running scripts is disabled` | run it exactly as written, with `powershell -ExecutionPolicy Bypass -File ...` |
+| the script says PostgreSQL is not installed | install it first (step 3A). If you installed it somewhere other than `C:\Program Files\PostgreSQL`, do "Let PowerShell find psql" with your folder |
+| phpMyAdmin or a MySQL project stopped working | it wasn't this setup. Check MySQL is started in XAMPP. If port 3306 is busy, another MySQL is running, stop it in Services |
 | `psql` is not recognized | do "Let PowerShell find psql", then open a NEW PowerShell window |
 | `password authentication failed for user "postgres"` (option A) | wrong password in `config.local.php` or in the command. It's the one from the installer |
 | `server does not support SSL` | `DB_SSLMODE` should be `disable` for option A |

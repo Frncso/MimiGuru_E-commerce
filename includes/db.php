@@ -84,3 +84,16 @@ function db_transaction(callable $work)
         throw $e;
     }
 }
+
+// our sql functions raise errors with codes MG001-MG004 and a message that's already readable
+// returns that message, or null if it's some other error (then let it throw)
+function db_user_error(Throwable $e): ?string
+{
+    if (!$e instanceof PDOException || !str_starts_with((string) ($e->errorInfo[0] ?? ''), 'MG')) {
+        return null;
+    }
+    // errorInfo[2] looks like "ERROR:  Only 2 left.\nDETAIL: ..."
+    $text = (string) ($e->errorInfo[2] ?? $e->getMessage());
+    $text = preg_replace('/^ERROR:\s*/', '', strtok($text, "\n"));
+    return trim($text);
+}

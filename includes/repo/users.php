@@ -50,7 +50,17 @@ function users_create(array $data): int
 // profile page. $data: first_name, last_name, email, contact_number
 function users_update_profile(int $id, array $data): void
 {
-    todo('users_update_profile (DB)');
+    db_exec(
+        'UPDATE users SET first_name = :first_name, last_name = :last_name, email = lower(:email), contact_number = :contact_number
+          WHERE id = :id',
+        [
+            'id'             => $id,
+            'first_name'     => $data['first_name'],
+            'last_name'      => $data['last_name'],
+            'email'          => $data['email'],
+            'contact_number' => $data['contact_number'],
+        ]
+    );
 }
 
 // admin customers page
@@ -63,5 +73,11 @@ function customers_list(): array
 
 function customer_set_active(int $id, bool $active): void
 {
-    todo('customer_set_active (DB)');
+    db_exec('SELECT customer_set_active(:id, :active)', ['id' => $id, 'active' => $active ? 'true' : 'false']);
+}
+
+// manage password tab on the profile page
+function users_update_password(int $id, string $passwordHash): void
+{
+    db_exec('UPDATE users SET password_hash = :hash WHERE id = :id', ['id' => $id, 'hash' => $passwordHash]);
 }

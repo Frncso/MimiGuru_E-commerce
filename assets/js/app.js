@@ -32,6 +32,14 @@
             if (step.closest('[data-cart-qty]')) saveCartQty(box);
         }
 
+        // profile > Address: "Add Address" opens the pop-up empty, "Edit" fills it from data-address
+        var addressBtn = event.target.closest('[data-address-open]');
+        var addressModal = document.getElementById('addressModal');
+        if (addressBtn && addressModal && window.bootstrap) {
+            fillAddress(addressModal, JSON.parse(addressBtn.getAttribute('data-address') || 'null'));
+            bootstrap.Modal.getOrCreateInstance(addressModal).show();
+        }
+
         // product card on /products opens the details pop-up instead of a new page
         // (ctrl/middle click still opens /products/{id} since thats the href)
         var card = event.target.closest('[data-product-card]');
@@ -59,6 +67,18 @@
         stock.className = 'small mb-3 ' + (p.stock > 0 ? 'text-body-secondary' : 'text-danger fw-semibold');
         modal.querySelectorAll('[data-fill="buy"]').forEach(function (btn) { btn.disabled = p.stock < 1; });
         modal.querySelector('textarea').value = '';
+    }
+
+    function fillAddress(modal, a) {
+        var form = modal.querySelector('form');
+        var title = modal.querySelector('.address-pop-title');
+        form.reset();
+        ['id', 'label', 'recipient_name', 'phone', 'street', 'barangay', 'city', 'province', 'postal_code'].forEach(function (name) {
+            form.elements[name].value = a ? (a[name] || '') : '';
+        });
+        if (!a) form.elements.label.value = 'Home';
+        form.elements.is_default.checked = !!(a && a.is_default);
+        title.textContent = title.getAttribute(a ? 'data-edit' : 'data-add');
     }
 
     // cart page: save the new qty after a short pause, then update the totals from the json

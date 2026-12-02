@@ -51,7 +51,10 @@ $order = [
 ];
 $pendingPickup = ['id' => 1043, 'status' => 'pending', 'fulfillment' => 'pickup', 'payment_method' => 'cash_pickup', 'payment_ref' => null, 'address_text' => null, 'delivery_notes' => '', 'total' => '450.00'] + $order;
 $readyPickup   = ['id' => 1039, 'status' => 'ready_for_pickup', 'fulfillment' => 'pickup', 'address_text' => null] + $order;
-$orders = [$pendingPickup, $order, $readyPickup];
+$onTheWay      = ['id' => 1040, 'status' => 'out_for_delivery', 'status_changed_at' => date('Y-m-d H:i:sP', strtotime('-2 days'))] + $order;
+$done          = ['id' => 1031, 'status' => 'completed', 'completed_at' => '2026-11-25 10:00:00+08'] + $order;
+$cancelled     = ['id' => 1029, 'status' => 'cancelled'] + $pendingPickup;
+$orders = [$pendingPickup, $order, $readyPickup, $onTheWay, $done, $cancelled];
 
 $salesDays = [];
 for ($i = 29; $i >= 0; $i--) {
@@ -73,7 +76,7 @@ return [
     'checkout'              => ['items' => $cartItems, 'total' => '1050.00', 'mode' => 'cart', 'addresses' => [$address], 'user' => $user,
                                 'paymentQr' => ['url' => null, 'fixed_amount' => false], 'errors' => [], 'old' => []],
     'orders/index'          => ['orders' => array_map(fn ($o) => $o + ['actions' => order_next_statuses($o, 'customer')], $orders), 'facebookUrl' => config('SOCIALS')['Facebook']],
-    'profile'               => ['user' => $user, 'addresses' => [$address], 'errors' => [], 'old' => []],
+    'profile'               => ['user' => $user, 'addresses' => [$address, ['id' => 2, 'label' => 'Office', 'is_default' => false] + $address], 'tab' => $_GET['tab'] ?? 'info', 'editing' => !empty($_GET['edit']), 'errors' => [], 'old' => []],
     'admin/dashboard'       => ['admin' => $user + ['first_name' => 'Mimi'], 'stats' => ['sales_this_month' => '5230.00', 'pending_count' => 1, 'to_fulfil_count' => 2, 'low_stock_count' => 2],
                                 'orders' => array_map(fn ($o) => $o + ['actions' => order_next_statuses($o, 'admin')], $orders), 'statusFilter' => null],
     'admin/inventory'       => ['products' => $products],

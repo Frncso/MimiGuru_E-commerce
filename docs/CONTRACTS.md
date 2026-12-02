@@ -38,12 +38,12 @@ render('folder/view', [/* the variables listed for this view */]);
 | URL | Page file | View | Who can open it |
 |---|---|---|---|
 | `/` | `index.php` | `home` | anyone |
-| `/products` | `products.php` | `products/index` (done) | anyone |
-| `/products/{id}` | `product.php?id=` | `products/show` (done) | anyone |
-| `/cart` | `cart.php` | `cart` (done) | anyone |
+| `/products` | `products.php` (done) | `products/index` (done) | anyone |
+| `/products/{id}` | `product.php?id=` (done) | `products/show` (done) | anyone |
+| `/cart` | `cart.php` (done) | `cart` (done) | anyone |
 | `/checkout` | `checkout.php` | `checkout` | logged in |
-| `/orders` | `orders.php` | `orders/index` | logged in |
-| `/profile` | `profile.php` | `profile` | logged in |
+| `/orders` | `orders.php` (done) | `orders/index` (done) | logged in |
+| `/profile` | `profile.php` (done) | `profile` (done) | logged in |
 | `/login` | `login.php` (done) | `auth/login` (done) | guests |
 | `/register` | `register.php` (done) | `auth/register` (done) | guests |
 | `/logout` (POST) | `logout.php` (done) | none | logged in |
@@ -71,8 +71,8 @@ What a **product**, **cart line**, **order** and **address** look like is writte
 | `products/show` | `$product` product |
 | `cart` | `$items` cart lines, `$total` string, `$isGuest` bool |
 | `checkout` | `$items` cart lines, `$total`, `$mode` `'cart'` or `'buy_now'`, `$addresses`, `$user`, `$paymentQr` {url, fixed_amount}, `$errors`, `$old` |
-| `orders/index` | `$orders` orders, each with `items` and `actions` (from `order_next_statuses($o, 'customer')`), `$facebookUrl` (`config('SOCIALS')['Facebook']`) |
-| `profile` | `$user`, `$addresses`, `$errors`, `$old` |
+| `orders/index` | `$orders` orders, each with `items` (also has `image_url`) and `actions` (from `order_next_statuses($o, 'customer')`), `$facebookUrl` (`config('SOCIALS')['Facebook']`) |
+| `profile` | `$user`, `$addresses`, `$tab` (`info`/`address`/`payment`/`password`), `$editing` bool, `$errors`, `$old` |
 | `admin/dashboard` | `$admin`, `$stats` {sales_this_month, pending_count, to_fulfil_count, low_stock_count}, `$orders` with customer info, `items` and `actions`, `$statusFilter` |
 | `admin/inventory` | `$products` (archived ones too) |
 | `admin/product_form` | `$product` (null when adding), `$categories`, `$errors`, `$old` |
@@ -95,9 +95,12 @@ Every POST form needs `<?= csrf_field() ?>`.
 | Place order | `/checkout` | `mode`, `fulfillment` (pickup/delivery), `address_id` or `new_address[...]`, `delivery_notes`, `payment_method` (ewallet/cash_pickup), `payment_ref` |
 | Order Received | `actions/order_received.php` | `order_id` |
 | Cancel order | `actions/order_cancel.php` | `order_id` |
-| Edit profile | `/profile` | `first_name`, `last_name`, `email`, `contact_number` |
+| Edit profile | `/profile` | `op=profile`, `first_name`, `last_name`, `email`, `contact_number` |
+| Change password | `/profile?tab=password` | `op=password`, `current_password`, `password`, `password_confirm` |
+| Delete account | `actions/account_delete.php` | none (turns the account off, the shop can turn it back on) |
 | Save address | `actions/address_save.php` | `id` (empty = new), `label`, `recipient_name`, `phone`, `street`, `barangay`, `city`, `province`, `postal_code`, `is_default` |
 | Delete address | `actions/address_delete.php` | `id` |
+| Set default address | `actions/address_default.php` | `id` |
 | Change order status | `actions/admin/order_status.php` | `order_id`, `to` |
 | Add/edit product | `/admin/inventory/new` or `/admin/inventory/{id}/edit` (needs `enctype="multipart/form-data"`) | `category_id`, `name`, `description`, `price`, `stock`, file `image`, file `qr_image` |
 | Archive/delete product | `actions/admin/product_delete.php` | `id` (archives if it has orders, deletes if not) |

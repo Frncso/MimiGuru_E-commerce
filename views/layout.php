@@ -4,6 +4,12 @@
 // keep the flash messages and the logout form (it needs to stay POST)
 $navUser = nav_user();
 $cartCount = cart_badge_count($navUser);
+// red dot on Orders when something is waiting for the buyer to confirm
+try {
+    $ordersDot = $navUser ? orders_waiting_on_buyer((int) $navUser['id']) > 0 : false;
+} catch (Throwable $e) {
+    $ordersDot = false;
+}
 $here = strtok(current_path(), '?');
 $section = explode('/', trim($here, '/'))[0];
 // the login/register pages already show the form, so no pop-up there
@@ -84,7 +90,7 @@ $navLinks = [
                 <ul class="navbar-nav flex-row flex-wrap ms-lg-auto gap-1">
                     <?php foreach ($navLinks as $path => $label): ?>
                         <li class="nav-item">
-                            <a class="nav-link<?= $section === $path ? ' active' : '' ?>" href="<?= url($path) ?>"<?= $section === $path ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+                            <a class="nav-link<?= $section === $path ? ' active' : '' ?>" href="<?= url($path) ?>"<?= $section === $path ? ' aria-current="page"' : '' ?>><?= e($label) ?><?php if ($path === 'orders' && $ordersDot): ?><span class="nav-dot"><span class="visually-hidden"> (needs your confirmation)</span></span><?php endif; ?></a>
                         </li>
                     <?php endforeach; ?>
                     <li class="nav-item"><a class="nav-link" href="#about">About</a></li>

@@ -1,5 +1,14 @@
 <?php
-// placeholder so the link works. replace this whole file when you do BE-02
+// /products/{id}
 require __DIR__ . '/includes/bootstrap.php';
 
-render('coming_soon', ['title' => 'Product page · MimiGuru Crafts', 'page' => 'Product page', 'ticket' => 'BE-02 / FE-04']);
+$id = int_param('id');
+$product = $id ? products_find($id) : null;
+if (!$product) {
+    abort(404, "That product isn't available anymore.");
+}
+
+render('products/show', [
+    'title'   => $product['name'] . ' · MimiGuru Crafts',
+    'product' => $product,
+]);

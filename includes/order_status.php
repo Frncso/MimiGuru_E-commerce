@@ -68,3 +68,42 @@ function order_action_label(string $to, string $actor): string
         default            => order_status_label($to),
     };
 }
+
+// shared by actions/order_cancel.php and order_received.php
+// checks it's their order and the move is allowed, saves it, then goes back to /orders
+function order_customer_move(array $user, ?int $orderId, string $to, string $doneMessage): never
+{
+    $order = $orderId ? order_find_for_user($orderId, (int) $user['id']) : null;
+    if (!$order) {
+        abort(404, "We couldn't find that order.");
+    }
+    if (!order_can_transition($order, $to, 'customer')) {
+        flash('error', "This order can't be changed anymore. It's " . strtolower(order_status_label($order['status'])) . ' now.');
+        redirect('orders#order-' . $orderId);
+    }
+    try {
+        $saved = order_set_status($orderId, $order['status'], $to, (int) $user['id']);
+    } catch (PDOException $e) {
+        $message = db_user_error($e);
+        if ($message === null) {
+            throw $e;
+        }
+        flash('error', $message);
+        redirect('orders#order-' . $orderId);
+    }
+    flash($saved ? 'success' : 'error', $saved ? $doneMessage : 'The shop just updated this order. Take a look at its new status.');
+    redirect('orders#order-' . $orderId);
+}
+
+// MG-0042 style number for the order pages
+function order_code($id): string
+{
+    return 'MG-' . str_pad((string) $id, 4, '0', STR_PAD_LEFT);
+}
+
+// whole days left before auto complete (out for delivery / ready for pickup), at least 1
+function order_days_left(array $order): int
+{
+    $since = (time() - strtotime((string) $order['status_changed_at'])) / 86400;
+    return max(1, AUTO_COMPLETE_DAYS - (int) floor($since));
+}

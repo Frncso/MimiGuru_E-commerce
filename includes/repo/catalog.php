@@ -11,7 +11,7 @@
 // id, name (sorted by name)
 function categories_all(): array
 {
-    todo('categories_all (DB)');
+    return db_all('SELECT id, name FROM categories ORDER BY name');
 }
 
 // for the admin categories page: id, name, product_count
@@ -42,25 +42,36 @@ function category_delete(int $id): bool
 //           sort = newest | price_asc | price_desc | best_selling
 function products_list(array $filters): array
 {
-    todo('products_list (DB)');
+    $sort = in_array($filters['sort'] ?? '', ['newest', 'price_asc', 'price_desc', 'best_selling'], true) ? $filters['sort'] : 'newest';
+    return db_all('SELECT * FROM product_search(:q, :category_id, :sort)', [
+        'q'           => (string) ($filters['q'] ?? ''),
+        'category_id' => $filters['category_id'] ?: null,
+        'sort'        => $sort,
+    ]);
 }
 
 // most sold in completed orders, just show newest if there's no sales yet
 function products_best_sellers(int $limit = 8): array
 {
-    todo('products_best_sellers (DB)');
+    return db_all('SELECT * FROM products_best_sellers(:limit)', ['limit' => $limit]);
 }
 
 // null if not found or archived (unless $includeArchived)
 function products_find(int $id, bool $includeArchived = false): ?array
 {
-    todo('products_find (DB)');
+    $sql = 'SELECT * FROM v_products WHERE id = :id' . ($includeArchived ? '' : ' AND is_active');
+    return db_one($sql, ['id' => $id]);
 }
 
 // for the guest cart, returns products keyed by id
 function products_find_many(array $ids): array
 {
-    todo('products_find_many (DB)');
+    $ids = array_values(array_filter(array_map('intval', $ids)));
+    if (!$ids) {
+        return [];
+    }
+    $rows = db_all('SELECT * FROM v_products WHERE id = ANY(:ids::bigint[])', ['ids' => '{' . implode(',', $ids) . '}']);
+    return array_column($rows, null, 'id');
 }
 
 // ---- products (admin) ----

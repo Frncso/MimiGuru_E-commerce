@@ -15,6 +15,8 @@ Fake accounts for testing (from `sql/08_seed.sql`):
 | Admin (owner) | `owner` | `Owner#Mimi2026` |
 | Customer | `demo_buyer` | `Buyer#Mimi2026` |
 
+On your own local database (`sql/09_test_data.sql`) you also get 6 more customers with orders, all with the password `Test#Mimi2026`: `bea_santos`, `migs_reyes`, `carla_mendoza`, `paolo_garcia`, `nina_villanueva`, `jm_bautista`. `demo_buyer` has an order in every status there, so every order tracking screen can be tested.
+
 ## Read these
 
 | File | What's in it |
