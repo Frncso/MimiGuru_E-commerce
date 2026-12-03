@@ -85,6 +85,12 @@ function money($amount): string
     return '₱' . number_format((float) $amount, 2);
 }
 
+// big numbers on the admin cards: no centavos (₱15,800)
+function money_short($amount): string
+{
+    return '₱' . number_format((float) $amount);
+}
+
 function nice_date(?string $timestamp, string $format = 'M j, Y g:i A'): string
 {
     return $timestamp ? date($format, strtotime($timestamp)) : '';
@@ -179,4 +185,11 @@ function abort(int $code, string $message = ''): never
 function todo(string $what): never
 {
     throw new LogicException("Not built yet: {$what}");
+}
+
+// the shop's payment QR. there's only 1 and it has no fixed amount, so the buyer types the total themselves
+// and the owner checks each payment by hand
+function store_qr_url(): string
+{
+    return config('STORE_QR_URL') ?: asset('img/payment/store-qr.png');
 }

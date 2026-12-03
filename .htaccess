@@ -16,7 +16,7 @@ DirectoryIndex index.php
     RewriteRule ^products/([0-9]+)/?$            product.php?id=$1 [L,QSA]
     RewriteRule ^(cart|checkout|orders|profile|login|register|logout)/?$ $1.php [L,QSA]
 
-    RewriteRule ^admin/(inventory|categories|customers|sales)/?$ admin/$1.php [L,QSA]
+    RewriteRule ^admin/(orders|inventory|categories|customers|sales)/?$ admin/$1.php [L,QSA]
     RewriteRule ^admin/inventory/new/?$          admin/product_form.php [L,QSA]
     RewriteRule ^admin/inventory/([0-9]+)/edit/?$ admin/product_form.php?id=$1 [L,QSA]
 </IfModule>

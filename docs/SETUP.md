@@ -216,8 +216,15 @@ What to try as a buyer (`demo_buyer` / `Buyer#Mimi2026`):
 - **Products:** search, filter, add to cart, change qty in the cart
 - **Orders:** one order in every status. Cancel the pending one, confirm the one that's out for delivery
 - **Profile:** edit your details, add/edit/delete addresses, set a default, change your password
+- **Checkout:** pickup or delivery, saved or new address, e-wallet (type any ref no. like `1234 5678 9012`, it's a test) or cash on pickup. Buy Now on a product skips the cart
 
-Checkout isn't built yet, so new orders can't be placed from the site. Reset the database (run the script again) to get the test orders back.
+What to try as the owner (`owner` / `Owner#Mimi2026`, it opens `/admin/`):
+
+- **Orders:** filter by status, click a row, change its status, mark an e-wallet order paid (the "Unpaid" pill shows what still needs checking)
+- **Inventory:** add a product with a photo, edit, delete (products in old orders get archived instead), restore. "Manage categories" is on that page
+- **Customers / Sales Report:** deactivate a test customer and try logging in as them
+
+Photos you upload on your laptop go to `assets/uploads/` (git ignores it) because there are no Supabase keys locally. Reset the database (run the script again) to get the test data back.
 
 ## Other projects that use MySQL / phpMyAdmin
 

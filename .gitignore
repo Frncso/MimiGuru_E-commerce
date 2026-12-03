@@ -6,3 +6,5 @@ Thumbs.db
 .vscode/
 .idea/
 .mcp.json
+# product photos saved on your own laptop when supabase keys are empty
+assets/uploads/

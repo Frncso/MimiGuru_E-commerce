@@ -139,11 +139,13 @@ $val = fn (string $field) => e($old[$field] ?? $user[$field] ?? '');
                 <?php elseif ($tab === 'payment'): ?>
                     <h1 class="profile-name mb-1">Payment Method</h1>
                     <p class="mb-4">You pay when you check out, so there's nothing to save here.</p>
-                    <div class="address-card">
+                    <div class="address-card pay-card">
                         <div>
-                            <p class="address-name mb-1"><i class="bi bi-qr-code me-2" aria-hidden="true"></i>E-wallet (GCash / Maya)</p>
-                            <p class="small mb-0">Scan the shop's QR at checkout, then type in the reference number from your receipt. Works for pickup and delivery.</p>
+                            <p class="address-name mb-1"><i class="bi bi-qr-code me-2" aria-hidden="true"></i>E-wallet (InstaPay QR)</p>
+                            <p class="small mb-2">Scan this with GCash, Maya or your bank app and type your order total. At checkout, enter the reference number from your receipt. The shop checks each payment before preparing your order. Works for pickup and delivery.</p>
+                            <p class="small mb-0 text-body-secondary">Transfer fees may apply, depending on your app.</p>
                         </div>
+                        <img class="pay-qr" src="<?= e(store_qr_url()) ?>" alt="MimiGuru Crafts InstaPay QR code" loading="lazy">
                     </div>
                     <div class="address-card">
                         <div>

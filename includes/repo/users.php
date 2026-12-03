@@ -68,7 +68,7 @@ function users_update_profile(int $id, array $data): void
 //       order_count, total_spent (completed orders only)
 function customers_list(): array
 {
-    todo('customers_list (DB)');
+    return db_all('SELECT * FROM v_customers ORDER BY created_at DESC, id DESC');
 }
 
 function customer_set_active(int $id, bool $active): void

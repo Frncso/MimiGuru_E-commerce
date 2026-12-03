@@ -15,12 +15,14 @@ Run these in the Supabase SQL Editor, in order:
 | `07_cron.sql` | Auto-complete every hour (turn on pg_cron first) |
 | `08_seed.sql` | Demo accounts, products and 3 sample orders |
 | `09_test_data.sql` | **Local only.** More products, 6 test customers, an order in every status for `demo_buyer`, and about 45 past orders |
+| `10_admin.sql` | Dec 4: payment status (unpaid/paid) on orders, the new dashboard numbers, top products for the sales report. Safe to run more than once |
 
 Supabase already has 01 to 08. Don't run them there again, 01 wipes the data. 09 is for laptops only.
+**Supabase still needs 10:** paste `10_admin.sql` in the SQL Editor once (it doesn't touch existing data, except marking old completed orders as paid).
 
 ## On your own laptop
 
-`local_setup.sql` runs 01 to 05, 08 and 09 in one go (06 and 07 only work on Supabase). Or run `dev/setup-local-db.ps1`, which does it all and writes your `config.local.php` too. Full steps in [docs/SETUP.md](../docs/SETUP.md), option A.
+`local_setup.sql` runs 01 to 05, 08, 09 and 10 in one go (06 and 07 only work on Supabase). Or run `dev/setup-local-db.ps1`, which does it all and writes your `config.local.php` too. Full steps in [docs/SETUP.md](../docs/SETUP.md), option A.
 
 ```powershell
 createdb -U postgres mimiguru

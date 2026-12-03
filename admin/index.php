@@ -1,19 +1,15 @@
 <?php
-// admin dashboard
-// TODO(BE): dashboard_stats(), orders_admin_list($status), and order_next_statuses($order, 'admin') per order for the buttons
+// admin dashboard (Admin/1.png): 4 cards, status overview, recent orders, this month's sales by week
+// the full orders list with status updates is on /admin/orders
 require __DIR__ . '/../includes/bootstrap.php';
 
 $admin = require_admin();
 
-$status = $_GET['status'] ?? null;
-if ($status !== null && !isset(ORDER_STATUSES[$status])) {
-    $status = null;
-}
-
 render('admin/dashboard', [
     'title'        => 'Dashboard · MimiGuru Admin',
     'admin'        => $admin,
-    'stats'        => null,
-    'orders'       => [],
-    'statusFilter' => $status,
+    'stats'        => dashboard_stats(),
+    'statusCounts' => order_status_counts(),
+    'orders'       => orders_admin_list(null, 5),
+    'weeks'        => sales_by_week_this_month(),
 ], 'admin/layout');

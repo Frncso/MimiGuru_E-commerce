@@ -28,8 +28,12 @@ return [
     'SUPABASE_URL'        => rtrim((string) $env('SUPABASE_URL', ''), '/'),
     'SUPABASE_SECRET_KEY' => $env('SUPABASE_SECRET_KEY', ''),
 
-    // the store's open-amount QR, used when the order isn't just 1 piece of 1 product
+    // the shop's InstaPay QR (works with GCash, Maya and most bank apps). the buyer types the amount.
+    // empty = use assets/img/payment/store-qr.png (the cropped one, no owner name on it)
     'STORE_QR_URL' => $env('STORE_QR_URL', ''),
+
+    // shown on checkout when the buyer picks Pickup. sample until the owner gives the real one
+    'PICKUP_ADDRESS' => $env('PICKUP_ADDRESS', 'MimiGuru Crafts, 123 Anywhere Street, Anytown City (sample)'),
 
     // the shop's pages (from the MIMIGURU tab). public links, ok to be on github
     // footer shows these, and reviews go to the facebook page

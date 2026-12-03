@@ -1,4 +1,5 @@
 <?php
+// remove a line. back=checkout sends you back to checkout instead of the cart
 require __DIR__ . '/../includes/bootstrap.php';
 
 verify_csrf();
@@ -8,4 +9,4 @@ if ($productId) {
     $user ? cart_remove((int) $user['id'], $productId) : guest_cart_remove($productId);
     flash('success', 'Removed from your cart.');
 }
-redirect('cart');
+redirect(input('back') === 'checkout' ? 'checkout' : 'cart');

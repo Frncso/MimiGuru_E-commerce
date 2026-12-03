@@ -29,11 +29,20 @@ function storage_upload_image(array $file, string $bucket, string $folder): stri
 
     $base = config('SUPABASE_URL');
     $key = config('SUPABASE_SECRET_KEY');
-    if ($base === '' || $key === '') {
-        throw new RuntimeException('Supabase Storage settings are missing (SUPABASE_URL, SUPABASE_SECRET_KEY).');
-    }
-
     $path = trim($folder, '/') . '/' . date('Ymd') . '-' . bin2hex(random_bytes(6)) . '.' . STORAGE_ALLOWED_TYPES[$mime];
+
+    if ($base === '' || $key === '') {
+        // on your own laptop with no supabase keys: keep the file in assets/uploads/ (ignored by git)
+        // render's disk resets every deploy, so production always needs the keys
+        if (config('APP_ENV') === 'production') {
+            throw new RuntimeException('Supabase Storage settings are missing (SUPABASE_URL, SUPABASE_SECRET_KEY).');
+        }
+        $target = APP_ROOT . "/assets/uploads/{$bucket}/{$path}";
+        if (!is_dir(dirname($target)) && !mkdir(dirname($target), 0775, true) || !move_uploaded_file($file['tmp_name'], $target)) {
+            throw new RuntimeException('The image could not be saved in assets/uploads. Check the folder permissions.');
+        }
+        return url("assets/uploads/{$bucket}/{$path}");
+    }
 
     $ch = curl_init("{$base}/storage/v1/object/{$bucket}/{$path}");
     curl_setopt_array($ch, [

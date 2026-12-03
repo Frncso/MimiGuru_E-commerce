@@ -5,6 +5,8 @@ Split the tickets between you two and write your name next to the one you take, 
 12 tickets, around 29 hours total. Tick the boxes as you go.
 If something you need isn't done yet, message the person who owns it instead of waiting quietly.
 
+> **Dec 4 update:** DB-03 to DB-11 are already done in the repo (all the repo functions, plus the categories and customers pages). New file `sql/10_admin.sql` adds the paid/unpaid payment status: **run it once in the Supabase SQL Editor** (part of DB-01). Left for you: DB-01, DB-02 (optional) and DB-12.
+
 | Ticket | Day | Hours | Waiting on |
 |---|---|---|---|
 | [DB-01](#db-01) Set up Supabase and run the SQL | Mon Nov 30 | 3 | - |
@@ -52,12 +54,11 @@ If something you need isn't done yet, message the person who owns it instead of 
 
 **To do**
 
-- [ ] Get the QR images from the owner
-- [ ] Upload product QRs to payment-qr/products/ and the store QR to payment-qr/store/
-- [ ] UPDATE products SET qr_image_url = ... for each one
-- [ ] Send the store QR link to Ezekiel for STORE_QR_URL
+- [x] ~~Get the QR images from the owner~~ Done: there's only 1 store QR (InstaPay, no fixed amount). It's in the repo as `assets/img/payment/store-qr.png`
+- [x] ~~Upload product QRs~~ Not needed: the owner can't make a QR per product
+- [ ] (optional) Upload the store QR to payment-qr/store/ and send Ezekiel the link for STORE_QR_URL. Empty uses the file in the repo
 
-**Done when:** every product that has a QR has qr_image_url, and the store QR link opens in the browser
+**Done when:** `store_qr_url()` shows the store QR (already true with the file in the repo)
 
 ---
 

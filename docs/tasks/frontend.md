@@ -5,6 +5,8 @@ The designers (Clarence and Mercado) make the mockups, they don't code. Ezekiel 
 12 tickets, around 36 hours total. Tick the boxes as you go.
 If something you need isn't done yet, message the person who owns it instead of waiting quietly.
 
+> **Dec 4 update:** all 12 are built from the Dec 2 and Dec 4 mockups. The admin sidebar is a darker olive than the top bar, so they don't blend like in the mockup. What's left is the phone check during QA (Shanley).
+
 | Ticket | Day | Hours | Waiting on |
 |---|---|---|---|
 | [FE-01](#fe-01) Colors, layout, login and register | Mon Nov 30 | 3 | - |

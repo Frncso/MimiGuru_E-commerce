@@ -66,13 +66,26 @@ function order_find_for_user(int $orderId, int $userId): ?array
 // admin, with customer info and items
 function order_find(int $orderId): ?array
 {
-    todo('order_find (DB)');
+    $order = db_one('SELECT * FROM v_orders_admin WHERE id = :id', ['id' => $orderId]);
+    return $order ? orders_attach_items([$order])[0] : null;
 }
 
-// admin dashboard, newest first. $status null = all
-function orders_admin_list(?string $status = null, int $limit = 100): array
+// admin orders page, newest first. $status null = all
+// $payment 'unpaid' = only orders still waiting for the owner to confirm the money (not cancelled)
+function orders_admin_list(?string $status = null, int $limit = 100, ?string $payment = null): array
 {
-    todo('orders_admin_list (DB)');
+    $where = [];
+    $params = ['limit' => $limit];
+    if ($status !== null) {
+        $where[] = 'status = :status';
+        $params['status'] = $status;
+    }
+    if ($payment === 'unpaid') {
+        $where[] = "payment_status = 'unpaid' AND status <> 'cancelled'";
+    }
+    $sql = 'SELECT * FROM v_orders_admin' . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
+         . ' ORDER BY placed_at DESC, id DESC LIMIT :limit';
+    return orders_attach_items(db_all($sql, $params));
 }
 
 // controller already checked order_can_transition(). then just:
@@ -133,4 +146,13 @@ function orders_waiting_on_buyer(int $userId): int
         "SELECT count(*) FROM orders WHERE user_id = :user AND status IN ('ready_for_pickup', 'out_for_delivery')",
         ['user' => $userId]
     );
+}
+
+// owner checked their e-wallet: 'paid' or 'unpaid'. false = order not found
+function order_set_payment(int $orderId, bool $paid): bool
+{
+    return db_exec(
+        "UPDATE orders SET payment_status = :status, paid_at = CASE WHEN :paid THEN now() END WHERE id = :id",
+        ['id' => $orderId, 'status' => $paid ? 'paid' : 'unpaid', 'paid' => $paid ? 'true' : 'false']
+    ) > 0;
 }

@@ -26,6 +26,7 @@ end $$;
 \ir 05_security.sql
 \ir 08_seed.sql
 \ir 09_test_data.sql
+\ir 10_admin.sql
 
 \echo 'Done. Tables:'
 select count(*) as tables from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE';

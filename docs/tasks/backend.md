@@ -3,6 +3,8 @@
 11 tickets, around 37 hours total. Tick the boxes as you go.
 If something you need isn't done yet, message the person who owns it instead of waiting quietly.
 
+> **Dec 4 update:** BE-02 to BE-09 are done in the repo: checkout (+ buy now), all admin pages, the orders page with paid/unpaid. Left: BE-01, BE-10 (full test on the live site) and BE-11.
+
 | Ticket | Day | Hours | Waiting on |
 |---|---|---|---|
 | [BE-01](#be-01) Repo, Render, and credentials | Sun Nov 29 | 3 | DB-01 |

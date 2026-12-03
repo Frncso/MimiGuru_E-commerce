@@ -112,6 +112,9 @@ $stepLabels = [
                                 Pickup by <?= e($order['recipient_name']) ?>
                             <?php endif; ?>
                             <br><?= e(PAYMENT_METHODS[$order['payment_method']] ?? $order['payment_method']) ?><?= $order['payment_ref'] ? ' · Ref ' . e($order['payment_ref']) : '' ?>
+                            <?php if ($order['status'] !== 'cancelled'): ?>
+                                · <?= ($order['payment_status'] ?? 'unpaid') === 'paid' ? 'Paid' : ($order['payment_method'] === 'ewallet' ? 'Payment being checked' : 'Pay at pickup') ?>
+                            <?php endif; ?>
                         </p>
                         <p class="mb-0 ms-auto"><span class="me-3">Order Total:</span><?= money($order['total']) ?></p>
                     </div>
