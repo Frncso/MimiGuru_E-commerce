@@ -1,5 +1,6 @@
 <?php
-// mark an order paid / unpaid after the owner checks their e-wallet. fields: order_id, paid (1/0), back
+// owner checked their e-wallet: mark an order paid, unpaid again, or refunded. fields: order_id, from, to, back
+// the allowed moves are PAYMENT_FLOW in includes/states.php
 require __DIR__ . '/../../includes/bootstrap.php';
 
 require_admin();
@@ -8,11 +9,25 @@ verify_csrf();
 $back = input('back');
 $back = str_starts_with($back, 'admin/orders') ? $back : 'admin/orders';
 $orderId = int_param('order_id', 'POST');
-$paid = input('paid') === '1';
+$to = input('to');
+$order = $orderId ? order_find($orderId) : null;
+$jump = (str_contains($back, '?') ? '&' : '?') . 'open=' . $orderId . '#order-' . $orderId;
 
-if (!$orderId || !order_set_payment($orderId, $paid)) {
+if (!$order) {
     abort(404, "We couldn't find that order.");
 }
+// the page was old: another tab already changed it
+if (input('from') !== '' && input('from') !== $order['payment_status']) {
+    flash('error', 'This payment changed while you were looking. It is ' . strtolower(order_payment_label($order, 'admin')) . ' now.');
+    redirect($back . $jump);
+}
+if (!in_array($to, order_payment_moves($order), true)) {
+    flash('error', "That payment change isn't allowed for this order.");
+    redirect($back . $jump);
+}
 
-flash('success', 'Order ' . order_code($orderId) . ' marked ' . ($paid ? 'paid.' : 'unpaid.'));
-redirect($back . (str_contains($back, '?') ? '&' : '?') . 'open=' . $orderId . '#order-' . $orderId);
+$saved = order_set_payment($orderId, $order['payment_status'], $to);
+flash($saved ? 'success' : 'error', $saved
+    ? 'Order ' . order_code($orderId) . ' marked ' . $to . '.'
+    : 'Someone changed this payment first. Take a look again.');
+redirect($back . $jump);

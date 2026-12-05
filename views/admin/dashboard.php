@@ -32,7 +32,7 @@ $axisMax = $step * 3;
                 <span class="stat-icon"><i class="bi <?= $icon ?>"></i></span>
                 <div class="min-w-0">
                     <p class="stat-label"><?= $label ?></p>
-                    <p class="stat-value"><?= e($value) ?></p>
+                    <p class="stat-value" data-count-up><?= e($value) ?></p>
                 </div>
             </div>
         </div>

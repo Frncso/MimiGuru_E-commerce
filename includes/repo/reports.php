@@ -2,7 +2,7 @@
 // dashboard numbers + sales report
 // "sale" = order with status completed
 
-const LOW_STOCK_AT = 5;
+// LOW_STOCK_AT (the 5 for low stock) is in includes/states.php
 
 // sales_this_month, pending_count, to_fulfil_count, low_stock_count,
 // total_orders, total_products, total_sales, unpaid_count (from sql/10_admin.sql)

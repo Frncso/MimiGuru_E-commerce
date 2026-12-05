@@ -22,8 +22,8 @@ $inStock = (int) $product['stock'] > 0;
             <h2 class="product-title mb-2" data-fill="name"><?= e($product['name']) ?></h2>
             <p class="mb-2 product-desc" data-fill="description"><?= e($product['description']) ?></p>
             <p class="product-price mb-1" data-fill="price"><?= money($product['price']) ?></p>
-            <p class="small mb-3 <?= $inStock ? 'text-body-secondary' : 'text-danger fw-semibold' ?>" data-fill="stock">
-                <?= $inStock ? (int) $product['stock'] . ' left' : 'Sold out for now' ?>
+            <p class="stock-note mb-3" data-fill="stock" data-state="<?= e(stock_state((int) $product['stock'])) ?>">
+                <?= e(stock_label((int) $product['stock'])) ?>
             </p>
 
             <form method="post" action="<?= url('actions/cart_add.php') ?>">
@@ -39,7 +39,7 @@ $inStock = (int) $product['stock'] > 0;
                         <input type="number" name="qty" value="1" min="1" max="<?= max(1, (int) $product['stock']) ?>" aria-label="Quantity" data-fill="qty">
                         <button type="button" data-step="1" aria-label="More">+</button>
                     </div>
-                    <button type="submit" class="btn btn-primary" data-fill="buy"<?= $inStock ? '' : ' disabled' ?>>Add to cart</button>
+                    <button type="submit" class="btn btn-primary" data-fill="buy" data-ajax-cart<?= $inStock ? '' : ' disabled' ?>>Add to cart</button>
                     <button type="submit" class="btn btn-warning" formaction="<?= url('actions/buy_now.php') ?>" data-fill="buy"<?= $inStock ? '' : ' disabled' ?>>Buy now</button>
                 </div>
             </form>

@@ -88,8 +88,8 @@ if (is_post()) {
         'payment_ref'    => 'max:50',
     ], ['fulfillment' => 'pickup or delivery', 'payment_method' => 'payment method']);
 
-    // rule 3: cash only for pickup, e-wallet needs the reference number
-    if ($old['payment_method'] === 'cash_pickup' && $old['fulfillment'] === 'delivery') {
+    // rule 3: cash only for pickup (PAYMENT_ONLY_FOR in includes/states.php), e-wallet needs the reference number
+    if (!isset($errors['payment_method']) && !isset($errors['fulfillment']) && !payment_method_allowed($old['payment_method'], $old['fulfillment'])) {
         $errors['payment_method'] = 'Cash on Pickup is only for pickup orders. Pay by e-wallet for delivery.';
     }
     if ($old['payment_method'] === 'ewallet' && !isset($errors['payment_ref'])) {

@@ -116,8 +116,8 @@
         get('qty').value = 1;
         get('qty').max = Math.max(1, p.stock);
         var stock = get('stock');
-        stock.textContent = p.stock > 0 ? p.stock + ' left' : 'Sold out for now';
-        stock.className = 'small mb-3 ' + (p.stock > 0 ? 'text-body-secondary' : 'text-danger fw-semibold');
+        stock.textContent = p.stockLabel;
+        stock.setAttribute('data-state', p.stockState);
         modal.querySelectorAll('[data-fill="buy"]').forEach(function (btn) { btn.disabled = p.stock < 1; });
         modal.querySelector('textarea').value = '';
     }
@@ -148,8 +148,7 @@
                 line.querySelector('[data-line-total]').textContent = data.line_total;
                 document.querySelectorAll('[data-cart-total]').forEach(function (el) { el.textContent = data.total; });
                 document.querySelectorAll('[data-cart-count]').forEach(function (el) { el.textContent = data.cart_count; });
-                var dot = document.querySelector('.count-dot');
-                if (dot) dot.textContent = data.cart_count;
+                setCartBadge(data.cart_count, false);
             }).catch(function () { window.location.reload(); });
         }, 400);
     }
@@ -172,12 +171,15 @@
             var on = form.querySelector('input[name="' + name + '"]:checked');
             return on ? on.value : '';
         };
-        var cash = form.querySelector('input[name="payment_method"][value="cash_pickup"]');
         var isPickup = pick('fulfillment') === 'pickup';
-        if (cash) {
-            cash.disabled = !isPickup;
-            if (!isPickup && cash.checked) form.querySelector('input[name="payment_method"][value="ewallet"]').checked = true;
-        }
+        // a payment that only works for one kind of order has data-only-for="pickup" (PAYMENT_ONLY_FOR in states.php)
+        form.querySelectorAll('input[data-only-for]').forEach(function (radio) {
+            radio.disabled = radio.getAttribute('data-only-for') !== pick('fulfillment');
+            if (radio.disabled && radio.checked) {
+                var fallback = form.querySelector('input[name="' + radio.name + '"]:not([data-only-for])');
+                if (fallback) fallback.checked = true;
+            }
+        });
         form.querySelectorAll('[data-show-when]').forEach(function (block) {
             var rule = block.getAttribute('data-show-when').split('=');
             block.classList.toggle('d-none', pick(rule[0]) !== rule[1]);
@@ -201,6 +203,148 @@
     document.addEventListener('change', function (event) {
         var form = event.target.closest('form[data-auto-submit]');
         if (form) form.submit();
+    });
+
+    // ---------- submit buttons: idle -> busy (-> done) ----------
+    // the button that was pressed gets data-state="busy" (a spinner in app.css) so people can see
+    // something is happening and can't send the same form twice. add to cart skips the reload (below)
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (event.defaultPrevented || (form.method || '').toLowerCase() !== 'post') return;
+        if (form.getAttribute('data-state') === 'busy') { event.preventDefault(); return; }
+        var button = event.submitter || form.querySelector('[type="submit"]');
+
+        if (button && button.hasAttribute('data-ajax-cart') && window.fetch) {
+            event.preventDefault();
+            addToCart(form, button);
+            return;
+        }
+        form.setAttribute('data-state', 'busy');
+        if (button) button.setAttribute('data-state', 'busy');
+    });
+    // coming back with the back button shows the old page, so put the buttons back to normal
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('[data-state="busy"]').forEach(function (el) { el.removeAttribute('data-state'); });
+    });
+
+    function addToCart(form, button) {
+        var label = button.innerHTML;
+        button.setAttribute('data-state', 'busy');
+        fetch(button.getAttribute('formaction') || form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { 'Accept': 'application/json' },
+            credentials: 'same-origin'
+        }).then(function (response) { return response.json(); }).then(function (data) {
+            if (!data.ok) throw new Error(data.error || 'Could not add that to your cart.');
+            button.setAttribute('data-state', 'done');
+            button.innerHTML = button.classList.contains('cart-mini') ? '<i class="bi bi-check-lg"></i>' : '<i class="bi bi-check-lg me-1"></i>Added';
+            setCartBadge(data.cart_count, true);
+            showToast('success', data.message);
+            var modal = button.closest('.modal');
+            if (modal && window.bootstrap) setTimeout(function () { bootstrap.Modal.getOrCreateInstance(modal).hide(); }, 700);
+            setTimeout(function () { button.removeAttribute('data-state'); button.innerHTML = label; }, 1600);
+        }).catch(function (error) {
+            button.removeAttribute('data-state');
+            button.innerHTML = label;
+            showToast('error', error.message || 'Could not add that to your cart. Try again.');
+        });
+    }
+
+    // the red number on the cart icon. bump = make it hop
+    function setCartBadge(count, bump) {
+        var cart = document.querySelector('.icon-btn[data-cart-link]');
+        if (!cart) return;
+        var dot = cart.querySelector('.count-dot');
+        if (!dot && count > 0) {
+            dot = document.createElement('span');
+            dot.className = 'count-dot';
+            cart.appendChild(dot);
+        }
+        if (dot) {
+            dot.textContent = count;
+            dot.hidden = count < 1;
+        }
+        cart.setAttribute('aria-label', 'Cart, ' + count + ' items');
+        if (bump && dot) {
+            dot.classList.remove('is-bumping');
+            cart.classList.remove('is-wiggling');
+            void dot.offsetWidth;
+            dot.classList.add('is-bumping');
+            cart.classList.add('is-wiggling');
+        }
+    }
+
+    // ---------- toasts (views/_flashes.php) ----------
+    function hideToast(toast) {
+        toast.classList.add('is-leaving');
+        setTimeout(function () { toast.remove(); }, 350);
+    }
+    function armToast(toast) {
+        if (toast.hasAttribute('data-autohide')) setTimeout(function () { hideToast(toast); }, 5000);
+    }
+    window.showToast = function (type, message) {
+        var stack = document.querySelector('[data-toast-stack]');
+        if (!stack) return;
+        var icons = { success: 'bi-check-circle-fill', error: 'bi-exclamation-circle-fill', info: 'bi-info-circle-fill' };
+        var toast = document.createElement('div');
+        toast.className = 'mimi-toast';
+        toast.setAttribute('data-state', type);
+        toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        if (type !== 'error') toast.setAttribute('data-autohide', '');
+        toast.innerHTML = '<i class="bi ' + (icons[type] || icons.info) + '" aria-hidden="true"></i><span></span>' +
+            '<button type="button" class="mimi-toast-close" data-toast-close aria-label="Close"><i class="bi bi-x-lg"></i></button>';
+        toast.querySelector('span').textContent = message;
+        stack.appendChild(toast);
+        armToast(toast);
+    };
+    document.addEventListener('click', function (event) {
+        var close = event.target.closest('[data-toast-close]');
+        if (close) hideToast(close.closest('.mimi-toast'));
+    });
+
+    // ---------- motion (skipped when the device asks for less motion) ----------
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.mimi-toast').forEach(armToast);
+        if (calm) return;
+
+        // product grids: cards come in one after another as they scroll into view
+        if ('IntersectionObserver' in window) {
+            var seen = new IntersectionObserver(function (entries) {
+                var batch = 0;
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    entry.target.style.transitionDelay = Math.min(batch++ * 70, 420) + 'ms';
+                    entry.target.classList.add('is-in');
+                    seen.unobserve(entry.target);
+                });
+            }, { rootMargin: '0px 0px -40px 0px' });
+            document.querySelectorAll('[data-reveal-group] > *').forEach(function (el) { seen.observe(el); });
+        } else {
+            document.documentElement.classList.remove('has-motion');
+        }
+
+        // admin charts: bars grow in one after another
+        [['.status-bar > span', 70], ['.week-bar > span', 90], ['.sales-plot .day > span', 22]].forEach(function (pair) {
+            document.querySelectorAll(pair[0]).forEach(function (bar, i) { bar.style.animationDelay = (i * pair[1]) + 'ms'; });
+        });
+
+        // dashboard numbers count up from 0 (keeps the peso sign and commas)
+        document.querySelectorAll('[data-count-up]').forEach(function (el) {
+            var match = el.textContent.trim().match(/^(\D*)([\d,]+)(.*)$/);
+            if (!match) return;
+            var target = parseInt(match[2].replace(/,/g, ''), 10);
+            var start = performance.now();
+            var tick = function (now) {
+                var t = Math.min(1, (now - start) / 900);
+                var eased = 1 - Math.pow(1 - t, 3);
+                el.textContent = match[1] + Math.round(target * eased).toLocaleString('en-PH') + match[3];
+                if (t < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        });
     });
 
     // for fetch requests (ex. cart qty), sends the csrf token and gets json back

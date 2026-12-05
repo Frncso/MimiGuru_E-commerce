@@ -72,7 +72,7 @@ $isFiltered = ($filters['q'] ?? '') !== '' || !empty($filters['category_id']);
             <?php endif; ?>
         </div>
     <?php else: ?>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6 g-3 mb-5">
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6 g-3 mb-5" data-reveal-group>
             <?php foreach ($products as $product): ?>
                 <?php
                 $inStock = (int) $product['stock'] > 0;
@@ -83,13 +83,18 @@ $isFiltered = ($filters['q'] ?? '') !== '' || !empty($filters['category_id']);
                     'description' => (string) $product['description'],
                     'price'       => money($product['price']),
                     'stock'       => (int) $product['stock'],
+                    'stockState'  => stock_state((int) $product['stock']),
+                    'stockLabel'  => stock_label((int) $product['stock']),
                     'image'       => $product['image_url'] ?: asset('img/placeholder.svg'),
                 ];
                 ?>
                 <div class="col">
-                    <article class="shop-card h-100">
+                    <article class="shop-card h-100" data-state="<?= e($popup['stockState']) ?>">
                         <a class="shop-card-img" href="<?= url('products/' . (int) $product['id']) ?>" data-product-card data-product="<?= e(json_encode($popup)) ?>">
                             <img src="<?= e($popup['image']) ?>" alt="<?= e($product['name']) ?>" loading="lazy">
+                            <?php if ($popup['stockState'] !== 'in'): ?>
+                                <span class="stock-tag" data-state="<?= e($popup['stockState']) ?>"><?= e($popup['stockState'] === 'out' ? 'Sold out' : $popup['stockLabel']) ?></span>
+                            <?php endif; ?>
                         </a>
                         <div class="shop-card-body">
                             <h3 class="shop-card-name text-truncate"><?= e($product['name']) ?></h3>
@@ -101,7 +106,7 @@ $isFiltered = ($filters['q'] ?? '') !== '' || !empty($filters['category_id']);
                                 <span class="shop-card-price me-auto"><?= money($product['price']) ?></span>
                                 <?php if ($inStock): ?>
                                     <button type="submit" class="btn btn-light btn-sm rounded-pill py-0 px-2">Buy now</button>
-                                    <button type="submit" class="cart-mini" formaction="<?= url('actions/cart_add.php') ?>" aria-label="Add <?= e($product['name']) ?> to cart"><i class="bi bi-cart-fill"></i></button>
+                                    <button type="submit" class="cart-mini" formaction="<?= url('actions/cart_add.php') ?>" data-ajax-cart aria-label="Add <?= e($product['name']) ?> to cart"><i class="bi bi-cart-fill"></i></button>
                                 <?php else: ?>
                                     <span class="badge text-bg-light">Sold out</span>
                                 <?php endif; ?>

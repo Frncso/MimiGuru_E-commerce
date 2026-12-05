@@ -26,4 +26,6 @@ return [
     'SUPABASE_SECRET_KEY' => 'your-service-role-or-secret-key',
 
     'STORE_QR_URL' => '',
+
+    // 'SESSION_STORE' => 'database', // only to test vercel-style logins on your laptop, needs 11_states.sql
 ];

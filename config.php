@@ -1,6 +1,6 @@
 <?php
 // settings. this file is on github so NO passwords here
-// render: set them in the Environment tab
+// vercel: set them in Project -> Settings -> Environment Variables
 // local: copy config.local.sample.php to config.local.php (that file is ignored by git)
 $local = is_file(__DIR__ . '/config.local.php') ? require __DIR__ . '/config.local.php' : [];
 
@@ -23,6 +23,9 @@ return [
     'DB_USER' => $env('DB_USER', ''),                // postgres.<project-ref>
     'DB_PASS' => $env('DB_PASS', ''),
     'DB_SSLMODE' => $env('DB_SSLMODE', 'require'),   // supabase needs require, your own local postgres uses disable
+
+    // files = php's normal session files (xampp), database = app_sessions table (vercel, see includes/session.php)
+    'SESSION_STORE' => $env('SESSION_STORE', 'files'),
 
     // for image uploads. keep the secret key on the server only
     'SUPABASE_URL'        => rtrim((string) $env('SUPABASE_URL', ''), '/'),

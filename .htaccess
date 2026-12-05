@@ -9,9 +9,10 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteRule ^(includes|views|sql|docs)(/|$) - [F,L]
+    RewriteRule ^(includes|views|sql|docs|api)(/|$) - [F,L]
 
     # pretty urls, ex. /products/5 -> product.php?id=5
+    # vercel doesn't read this file: the same list is in api/index.php, change both
     RewriteRule ^products/?$                     products.php [L,QSA]
     RewriteRule ^products/([0-9]+)/?$            product.php?id=$1 [L,QSA]
     RewriteRule ^(cart|checkout|orders|profile|login|register|logout)/?$ $1.php [L,QSA]

@@ -7,7 +7,7 @@ function e($value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
-// builds links so they work on xampp (/MimiGuru) and on render (/)
+// builds links so they work on xampp (/MimiGuru) and on vercel/render (/)
 function url(string $path = ''): string
 {
     return config('BASE_URL') . '/' . ltrim($path, '/');
@@ -18,7 +18,8 @@ function asset(string $path): string
 {
     $path = ltrim($path, '/');
     $file = APP_ROOT . '/assets/' . $path;
-    $version = is_file($file) ? filemtime($file) : 0;
+    // on vercel every deploy has its own address, so that's the version (file dates there aren't reliable)
+    $version = getenv('VERCEL_DEPLOYMENT_ID') ?: getenv('VERCEL_URL') ?: (is_file($file) ? filemtime($file) : 0);
     return url('assets/' . $path) . '?v=' . $version;
 }
 

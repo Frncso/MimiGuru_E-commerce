@@ -30,7 +30,7 @@ if (!order_can_transition($order, $to, 'admin')) {
 }
 
 try {
-    $saved = order_set_status($orderId, $order['status'], $to, (int) $admin['id']);
+    $saved = order_set_status($orderId, $order['status'], $to, (int) $admin['id'], 'admin');
 } catch (PDOException $e) {
     $message = db_user_error($e);
     if ($message === null) {

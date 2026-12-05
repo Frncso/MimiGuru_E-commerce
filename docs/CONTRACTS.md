@@ -76,7 +76,7 @@ What a **product**, **cart line**, **order** and **address** look like is writte
 | `orders/index` | `$orders` orders, each with `items` (also has `image_url`) and `actions` (from `order_next_statuses($o, 'customer')`), `$facebookUrl` (`config('SOCIALS')['Facebook']`) |
 | `profile` | `$user`, `$addresses`, `$tab` (`info`/`address`/`payment`/`password`), `$editing` bool, `$errors`, `$old` |
 | `admin/dashboard` | `$admin`, `$stats` {sales_this_month, pending_count, to_fulfil_count, low_stock_count, total_orders, total_products, total_sales, unpaid_count}, `$statusCounts` [status => n], `$orders` 5 newest with customer info, `$weeks` [1..5 => total] this month |
-| `admin/orders` | `$orders` with customer info, `items`, `payment_status` and `actions` (from `order_next_statuses($o, 'admin')`), `$statusFilter`, `$paymentFilter` (`'unpaid'` or null), `$openId`, `$counts` [status => n], `$unpaidCount` |
+| `admin/orders` | `$orders` with customer info, `items`, `payment_status` and `actions` (from `order_next_statuses($o, 'admin')`), `$statusFilter`, `$paymentFilter` (`'unpaid'`, `'refund_due'` or null), `$openId`, `$counts` [status => n], `$unpaidCount`, `$refundDueCount` |
 | `admin/inventory` | `$products` (v_inventory, archived ones too), `$categories`, `$q`, `$form` {open, product (null = adding), errors, old} |
 | `admin/categories` | `$categories` [{id, name, product_count}], `$errors` (plus `_id` = the row the error is for), `$old` |
 | `admin/customers` | `$customers` [{id, username, first_name, last_name, email, contact_number, is_active, created_at, order_count, total_spent}], `$q` |
@@ -104,7 +104,7 @@ Every POST form needs `<?= csrf_field() ?>`.
 | Delete address | `actions/address_delete.php` | `id` |
 | Set default address | `actions/address_default.php` | `id` |
 | Change order status | `actions/admin/order_status.php` | `order_id`, `from`, `to`, `back` |
-| Mark paid / unpaid | `actions/admin/order_payment.php` | `order_id`, `paid` (1/0), `back` |
+| Mark paid / unpaid / refunded | `actions/admin/order_payment.php` | `order_id`, `from`, `to` (one of `order_payment_moves($o)`), `back` |
 | Add/edit product | `/admin/inventory/new` or `/admin/inventory/{id}/edit` (needs `enctype="multipart/form-data"`) | `category_id`, `name`, `description`, `price`, `stock`, file `image` (no Supabase keys on your laptop = saved in `assets/uploads/`) |
 | Archive/delete product | `actions/admin/product_delete.php` | `id` (archives if it has orders, deletes if not) |
 | Unarchive product | `actions/admin/product_restore.php` | `id` |
@@ -120,8 +120,15 @@ Every POST form needs `<?= csrf_field() ?>`.
    - Always `['url' => store_qr_url(), 'fixed_amount' => false]`, with "Send exactly ₱{total}" next to it. The buyer types the amount.
    - The owner has no business account, so there are **no per-product QRs**. `products.qr_image_url` and the product form's `qr_image` stay in the database but aren't used.
    - The buyer types the reference number from their receipt (`payment_ref`). The owner checks it against their e-wallet by hand.
-   - Orders have `payment_status` (unpaid/paid, from `sql/10_admin.sql`). New orders start unpaid. The owner presses "mark paid" on `/admin/orders` after checking. Cash on Pickup turns paid by itself when the order is picked up (completed).
-5. **Status changes** only go through `order_can_transition()`, then `order_set_status()`. That one says no if someone else changed the order first.
+   - Orders have `payment_status` (unpaid/paid/refunded, from `sql/10_admin.sql` and `11_states.sql`). New orders start unpaid. The owner presses "mark paid" on `/admin/orders` after checking. Cash on Pickup turns paid by itself when the order is picked up (completed). A paid order that gets cancelled shows "refund due" until the owner marks it refunded.
+5. **Status changes** only go through `order_can_transition()`, then `order_set_status($id, $from, $to, $actorId, $role)`. That one says no if someone else changed the order first. Payment goes through `order_set_payment($id, $from, $to)`. All the allowed moves live in `includes/states.php`, see `docs/STATES.md`.
 6. **Only your own stuff:** customer queries always use the logged-in user's id. Never trust an id from the form by itself.
 7. **Archive, don't delete,** products that are in any order.
 8. **Buyer's note** is per product (product page and cart). **Delivery notes** are per order.
+
+## Small stuff the JS and tests rely on
+
+- Flash messages print as toasts from `views/_flashes.php`. `flash('success'|'error'|'info', '...')` like before.
+- `actions/cart_add.php` answers JSON when the request asks for it (`Accept: application/json`): `{ok, message, in_cart, cart_count}`, or 409 `{ok: false, error}` when it's sold out. Without it, it redirects like before.
+- Forms with `data-ajax-cart` add to cart without leaving the page. Every POST button gets `data-state="busy"` while it sends, so double clicks don't place 2 orders.
+- Things that have a state print it as `data-state` (order cards, admin order rows, product cards, stock notes, toasts). Tests and CSS can look for that instead of the text.

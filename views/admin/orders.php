@@ -1,10 +1,10 @@
 <?php
 // vars: $orders (with customer info, items, actions), $statusFilter, $paymentFilter, $openId,
-//       $counts [status => n], $unpaidCount
+//       $counts [status => n], $unpaidCount, $refundDueCount
+// which buttons show comes from includes/states.php (order_next_statuses, order_payment_moves)
 // rows open/close with app.js ([data-order-toggle]). without js, ?open=ID opens one
-$pills = ['' => 'All', 'pending' => 'Pending', 'preparing' => 'Preparing', 'ready_for_pickup' => 'Ready for Pickup',
-          'out_for_delivery' => 'Out for Delivery', 'completed' => 'Completed', 'cancelled' => 'Cancelled'];
-$back = 'admin/orders' . ($statusFilter ? '?status=' . $statusFilter : ($paymentFilter ? '?payment=unpaid' : ''));
+$pills = ['' => 'All'] + ORDER_STATUSES;
+$back = 'admin/orders' . ($statusFilter ? '?status=' . $statusFilter : ($paymentFilter ? '?payment=' . $paymentFilter : ''));
 ?>
 <h1 class="admin-title">Orders</h1>
 <p class="admin-sub">Click an order to see details and update its status.</p>
@@ -16,9 +16,14 @@ $back = 'admin/orders' . ($statusFilter ? '?status=' . $statusFilter : ($payment
             <?= $label ?><?php if ($key !== ''): ?><small>(<?= (int) ($counts[$key] ?? 0) ?>)</small><?php endif; ?>
         </a>
     <?php endforeach; ?>
-    <a class="filter-pill<?= $paymentFilter ? ' active' : '' ?>" href="<?= url('admin/orders?payment=unpaid') ?>"<?= $paymentFilter ? ' aria-current="page"' : '' ?>>
+    <a class="filter-pill<?= $paymentFilter === 'unpaid' ? ' active' : '' ?>" href="<?= url('admin/orders?payment=unpaid') ?>"<?= $paymentFilter === 'unpaid' ? ' aria-current="page"' : '' ?>>
         <i class="bi bi-cash-coin me-1"></i>Unpaid<small>(<?= (int) $unpaidCount ?>)</small>
     </a>
+    <?php if ($refundDueCount > 0 || $paymentFilter === 'refund_due'): ?>
+        <a class="filter-pill filter-pill--alert<?= $paymentFilter === 'refund_due' ? ' active' : '' ?>" href="<?= url('admin/orders?payment=refund_due') ?>"<?= $paymentFilter === 'refund_due' ? ' aria-current="page"' : '' ?>>
+            <i class="bi bi-arrow-counterclockwise me-1"></i>Refund due<small>(<?= (int) $refundDueCount ?>)</small>
+        </a>
+    <?php endif; ?>
 </nav>
 
 <section class="admin-card p-2 p-md-3">
@@ -36,15 +41,16 @@ $back = 'admin/orders' . ($statusFilter ? '?status=' . $statusFilter : ($payment
                     $id = (int) $o['id'];
                     $open = $openId === $id;
                     $notes = array_values(array_filter(array_map(fn ($i) => trim($i['buyer_note']), $o['items'])));
-                    $isPaid = ($o['payment_status'] ?? 'unpaid') === 'paid';
+                    $payState = order_payment_state($o);
+                    $payTone = PAYMENT_STATES[$payState]['tone'];
                     ?>
-                    <tr class="order-row<?= $open ? ' is-open' : '' ?>" id="order-<?= $id ?>" data-order-toggle="<?= $id ?>">
+                    <tr class="order-row<?= $open ? ' is-open' : '' ?>" id="order-<?= $id ?>" data-order-toggle="<?= $id ?>" data-state="<?= e($o['status']) ?>" data-payment-state="<?= e($payState) ?>">
                         <td data-label="Order" class="nowrap"><b>#<?= e(order_code($id)) ?></b></td>
                         <td data-label="Customer"><?= e($o['customer_name']) ?></td>
                         <td data-label="Date" class="nowrap"><?= e(nice_date($o['placed_at'], 'M j, Y')) ?></td>
                         <td data-label="Fulfillment"><?= e(FULFILLMENT_TYPES[$o['fulfillment']] ?? $o['fulfillment']) ?></td>
                         <td data-label="Total"><?= money_short($o['total']) ?>
-                            <?php if (!$isPaid && $o['status'] !== 'cancelled'): ?><span class="pill pill-sm pay-unpaid ms-1">Unpaid</span><?php endif; ?>
+                            <?php if (in_array($payState, ['checking', 'pay_at_pickup', 'refund_due'], true)): ?><span class="pill pill-sm pay-<?= e($payTone) ?> ms-1"><?= e(order_payment_label($o, 'admin')) ?></span><?php endif; ?>
                         </td>
                         <td><span class="pill st-<?= e($o['status']) ?>"><?= e(order_status_label($o['status'])) ?></span></td>
                         <td class="text-end">
@@ -80,23 +86,29 @@ $back = 'admin/orders' . ($statusFilter ? '?status=' . $statusFilter : ($payment
                                         <h3>Payment</h3>
                                         <p class="mb-1">
                                             <?= e(PAYMENT_METHODS[$o['payment_method']] ?? $o['payment_method']) ?>
-                                            <span class="pill pill-sm <?= $isPaid ? 'pay-paid' : 'pay-unpaid' ?> ms-1"><?= $isPaid ? 'Paid' : 'Unpaid' ?></span>
+                                            <span class="pill pill-sm pay-<?= e($payTone) ?> ms-1"><?= e(order_payment_label($o, 'admin')) ?></span>
                                         </p>
                                         <?php if ($o['payment_ref']): ?>
-                                            <p class="mb-2">Ref no. <b class="user-select-all"><?= e($o['payment_ref']) ?></b><br><span class="small">Check your e-wallet for <?= money($o['total']) ?> with this ref no.</span></p>
+                                            <p class="mb-2">Ref no. <b class="user-select-all"><?= e($o['payment_ref']) ?></b><?php if ($payState === 'checking'): ?><br><span class="small">Check your e-wallet for <?= money($o['total']) ?> with this ref no.</span><?php endif; ?></p>
                                         <?php endif; ?>
-                                        <?php if ($o['status'] !== 'cancelled'): ?>
-                                            <form method="post" action="<?= url('actions/admin/order_payment.php') ?>">
-                                                <?= csrf_field() ?>
-                                                <input type="hidden" name="order_id" value="<?= $id ?>">
-                                                <input type="hidden" name="paid" value="<?= $isPaid ? '0' : '1' ?>">
-                                                <input type="hidden" name="back" value="<?= e($back) ?>">
-                                                <button type="submit" class="btn btn-sm <?= $isPaid ? 'btn-admin-outline' : 'btn-admin' ?>"
-                                                    <?= $isPaid ? 'data-confirm="Mark ' . e(order_code($id)) . ' as unpaid again?"' : '' ?>>
-                                                    <?= $isPaid ? 'Mark as unpaid' : ($o['payment_method'] === 'ewallet' ? 'I got the money, mark paid' : 'Mark paid') ?>
-                                                </button>
-                                            </form>
+                                        <?php if ($payState === 'refund_due'): ?>
+                                            <p class="small mb-2">This order was cancelled after it was paid. Send <?= money($o['total']) ?> back to the buyer, then mark it refunded.</p>
                                         <?php endif; ?>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <?php foreach (order_payment_moves($o) as $payTo): ?>
+                                                <form method="post" action="<?= url('actions/admin/order_payment.php') ?>">
+                                                    <?= csrf_field() ?>
+                                                    <input type="hidden" name="order_id" value="<?= $id ?>">
+                                                    <input type="hidden" name="from" value="<?= e($o['payment_status']) ?>">
+                                                    <input type="hidden" name="to" value="<?= e($payTo) ?>">
+                                                    <input type="hidden" name="back" value="<?= e($back) ?>">
+                                                    <button type="submit" class="btn btn-sm <?= $payTo === 'unpaid' ? 'btn-admin-outline' : 'btn-admin' ?>"
+                                                        <?= $payTo === 'unpaid' ? 'data-confirm="Mark ' . e(order_code($id)) . ' as unpaid again?"' : '' ?>>
+                                                        <?= e(order_payment_action_label($payTo, $o)) ?>
+                                                    </button>
+                                                </form>
+                                            <?php endforeach; ?>
+                                        </div>
                                     </div>
                                     <div class="col-lg-3">
                                         <h3>Update status</h3>
@@ -115,8 +127,8 @@ $back = 'admin/orders' . ($statusFilter ? '?status=' . $statusFilter : ($payment
                                                 </select>
                                                 <button type="submit" class="btn btn-admin">Save status</button>
                                             </form>
-                                            <?php if ($o['status'] === 'out_for_delivery'): ?>
-                                                <p class="small mt-2 mb-0">The buyer confirms when it arrives, or it completes by itself after <?= AUTO_COMPLETE_DAYS ?> days.</p>
+                                            <?php if (order_is_waiting_on_buyer($o)): ?>
+                                                <p class="small mt-2 mb-0">The buyer confirms when they have it, or it completes by itself after <?= AUTO_COMPLETE_DAYS ?> days.</p>
                                             <?php endif; ?>
                                         <?php else: ?>
                                             <p class="mb-0"><span class="pill st-<?= e($o['status']) ?>"><?= e(order_status_label($o['status'])) ?></span></p>

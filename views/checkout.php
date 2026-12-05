@@ -169,7 +169,7 @@ $na = $old['new_address'];
                     <h2 class="checkout-title">Payment method</h2>
                     <div class="d-grid gap-3" role="radiogroup" aria-label="Payment method">
                         <label class="choice-card choice-card--sm" data-only-pickup>
-                            <input type="radio" name="payment_method" value="cash_pickup"<?= $old['payment_method'] === 'cash_pickup' ? ' checked' : '' ?><?= $old['fulfillment'] === 'delivery' ? ' disabled' : '' ?>>
+                            <input type="radio" name="payment_method" value="cash_pickup" data-only-for="<?= e(PAYMENT_ONLY_FOR['cash_pickup']) ?>"<?= $old['payment_method'] === 'cash_pickup' ? ' checked' : '' ?><?= payment_method_allowed('cash_pickup', $old['fulfillment']) ? '' : ' disabled' ?>>
                             <span><b>Cash on Pickup</b><small>Pay in cash when you pick up your order. Only for pickup orders.</small></span>
                         </label>
                         <label class="choice-card choice-card--sm">

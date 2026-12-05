@@ -83,15 +83,10 @@ $isActive = fn (string $path): bool => $path === 'admin' ? $section === 'admin' 
     </header>
 
     <main class="admin-content">
-        <?php foreach (take_flashes() as $flash): ?>
-            <div class="alert alert-<?= $flash['type'] === 'error' ? 'danger' : e($flash['type']) ?> alert-dismissible" role="status">
-                <?= e($flash['message']) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        <?php endforeach; ?>
         <?= $content ?>
     </main>
 </div>
+<?php require APP_ROOT . '/views/_flashes.php'; ?>
 
 <!-- Log out? pop-up (Admin/6.png) -->
 <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutTitle" aria-hidden="true">

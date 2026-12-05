@@ -1,5 +1,5 @@
 <?php // vars: $bestSellers ?>
-<section class="hero py-4 py-lg-5">
+<section class="hero py-4 py-lg-5" data-intro>
     <div class="container">
         <div class="row align-items-center g-4">
             <div class="col-lg-4 d-none d-lg-block text-center">
@@ -19,11 +19,11 @@
 </section>
 
 <section class="container py-5">
-    <h2 class="h3 fw-semibold mb-3">Best sellers</h2>
+    <h2 class="section-title mb-3">Best sellers</h2>
     <?php if (!$bestSellers): ?>
         <p class="text-body-secondary">Our best sellers show up here once the first orders are in. <a href="<?= url('products') ?>">Browse all products</a></p>
     <?php else: ?>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4">
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 g-md-4" data-reveal-group>
             <?php foreach ($bestSellers as $product): ?>
                 <div class="col">
                     <a class="card product-card h-100" href="<?= url('products/' . (int) $product['id']) ?>">

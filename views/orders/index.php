@@ -1,10 +1,7 @@
 <?php
 // vars: $orders (each with items + actions), $facebookUrl
 // from the "Orders ..." mockups: an olive tracker card on top, then the items table, one pair per order
-$stepLabels = [
-    'delivery' => ['pending' => 'Pending', 'preparing' => 'Preparing', 'out_for_delivery' => 'Out for Delivery', 'completed' => 'Completed'],
-    'pickup'   => ['pending' => 'Pending', 'preparing' => 'Preparing', 'ready_for_pickup' => 'Ready for Pickup', 'completed' => 'Completed'],
-];
+// the steps, messages and payment wording come from includes/states.php
 ?>
 <div class="container py-4 py-lg-5">
     <h1 class="page-title text-center mb-3">Order Tracking</h1>
@@ -21,14 +18,13 @@ $stepLabels = [
 
     <?php foreach ($orders as $order): ?>
         <?php
-        $steps = $stepLabels[$order['fulfillment']];
-        $keys = array_keys($steps);
+        $keys = order_steps($order['fulfillment']);
         $cancelled = $order['status'] === 'cancelled';
-        $at = $cancelled ? -1 : array_search($order['status'], $keys, true);
+        $at = order_step_index($order);
         $isDone = $order['status'] === 'completed';
-        $waiting = in_array($order['status'], ['out_for_delivery', 'ready_for_pickup'], true);
+        $waiting = order_is_waiting_on_buyer($order);
         ?>
-        <section class="track-order mb-5" id="order-<?= (int) $order['id'] ?>" aria-label="Order <?= e(order_code($order['id'])) ?>">
+        <section class="track-order mb-5" id="order-<?= (int) $order['id'] ?>" data-state="<?= e($order['status']) ?>" aria-label="Order <?= e(order_code($order['id'])) ?>">
             <div class="track-card<?= $cancelled ? ' is-cancelled' : '' ?>">
                 <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-4">
                     <h2 class="track-title">Order #<?= e(order_code($order['id'])) ?> · <?= e(FULFILLMENT_TYPES[$order['fulfillment']]) ?></h2>
@@ -43,7 +39,7 @@ $stepLabels = [
                             <?php $state = ($i < $at || $isDone) ? 'done' : ($i === $at ? 'now' : 'todo'); ?>
                             <li class="tracker-step is-<?= $state ?>"<?= $state === 'now' ? ' aria-current="step"' : '' ?>>
                                 <span class="tracker-dot"><?php if ($state === 'done'): ?><i class="bi bi-check-lg" aria-hidden="true"></i><?php endif; ?></span>
-                                <span class="tracker-label"><?= e($steps[$key]) ?></span>
+                                <span class="tracker-label"><?= e(order_status_label($key)) ?></span>
                             </li>
                         <?php endforeach; ?>
                     </ol>
@@ -51,18 +47,10 @@ $stepLabels = [
 
                 <div class="track-foot">
                     <p class="mb-0">
-                        <?php if ($cancelled): ?>
-                            This order was cancelled, so nothing will be made or sent.
-                        <?php elseif ($order['status'] === 'pending'): ?>
-                            We've received your order and will start on it soon.
-                        <?php elseif ($order['status'] === 'preparing'): ?>
-                            Your order is being handcrafted with care.
-                        <?php elseif ($waiting): ?>
-                            <?= $order['status'] === 'out_for_delivery' ? 'Your order is on its way. Please confirm once you\'ve received it.' : 'Your order is ready for pickup. Please confirm once you have it.' ?>
+                        <?= e(order_buyer_message($order)) ?>
+                        <?php if ($waiting): ?>
                             <?php $days = order_days_left($order); ?>
                             <b class="track-hint">Auto-completes in <?= $days ?> <?= $days === 1 ? 'day' : 'days' ?>.</b>
-                        <?php else: ?>
-                            Thanks for confirming! Enjoyed your order? Tell your friends about MimiGuru Crafts.
                         <?php endif; ?>
                     </p>
 
@@ -76,7 +64,7 @@ $stepLabels = [
                         <form method="post" action="<?= url('actions/order_received.php') ?>">
                             <?= csrf_field() ?>
                             <input type="hidden" name="order_id" value="<?= (int) $order['id'] ?>">
-                            <button type="submit" class="btn track-btn">Confirm order received</button>
+                            <button type="submit" class="btn track-btn"><?= e(order_action_label('completed', 'customer')) ?></button>
                         </form>
                     <?php elseif ($isDone): ?>
                         <a class="btn track-btn track-btn--fb" href="<?= e($facebookUrl) ?>" target="_blank" rel="noopener">Share us on Facebook</a>
@@ -112,9 +100,7 @@ $stepLabels = [
                                 Pickup by <?= e($order['recipient_name']) ?>
                             <?php endif; ?>
                             <br><?= e(PAYMENT_METHODS[$order['payment_method']] ?? $order['payment_method']) ?><?= $order['payment_ref'] ? ' · Ref ' . e($order['payment_ref']) : '' ?>
-                            <?php if ($order['status'] !== 'cancelled'): ?>
-                                · <?= ($order['payment_status'] ?? 'unpaid') === 'paid' ? 'Paid' : ($order['payment_method'] === 'ewallet' ? 'Payment being checked' : 'Pay at pickup') ?>
-                            <?php endif; ?>
+                            · <span class="pay-note pay-<?= e(PAYMENT_STATES[order_payment_state($order)]['tone']) ?>" data-state="<?= e(order_payment_state($order)) ?>"><?= e(order_payment_label($order, 'buyer')) ?></span>
                         </p>
                         <p class="mb-0 ms-auto"><span class="me-3">Order Total:</span><?= money($order['total']) ?></p>
                     </div>

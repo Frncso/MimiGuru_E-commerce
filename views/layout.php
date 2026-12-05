@@ -34,8 +34,11 @@ $navLinks = [
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
+    <!-- lets app.css hide the product cards until they animate in (only when js runs and motion is ok) -->
+    <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('has-motion');</script>
 </head>
 <body class="d-flex flex-column min-vh-100">
+<a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header bg-white shadow-sm sticky-top">
     <nav class="navbar navbar-expand-lg container py-2">
         <a class="brand me-3" href="<?= url('') ?>">
@@ -44,7 +47,7 @@ $navLinks = [
         </a>
 
         <div class="d-flex align-items-center gap-2 order-lg-last ms-auto ms-lg-3">
-            <a class="icon-btn" href="<?= url('cart') ?>" aria-label="Cart, <?= $cartCount ?> items">
+            <a class="icon-btn" href="<?= url('cart') ?>" data-cart-link aria-label="Cart, <?= $cartCount ?> items">
                 <i class="bi bi-cart-fill"></i>
                 <?php if ($cartCount > 0): ?><span class="count-dot"><?= $cartCount ?></span><?php endif; ?>
             </a>
@@ -101,16 +104,10 @@ $navLinks = [
     </nav>
 </header>
 
-<main class="flex-grow-1">
-    <?php if ($flashes = take_flashes()): ?>
-        <div class="container pt-3">
-            <?php foreach ($flashes as $flash): ?>
-                <div class="alert alert-<?= $flash['type'] === 'error' ? 'danger' : e($flash['type']) ?>" role="status"><?= e($flash['message']) ?></div>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+<main class="flex-grow-1" id="main">
     <?= $content ?>
 </main>
+<?php require APP_ROOT . '/views/_flashes.php'; ?>
 
 <footer class="site-footer border-top bg-white py-4 small">
     <div class="container d-flex flex-wrap justify-content-between gap-3">

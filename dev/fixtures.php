@@ -93,7 +93,7 @@ return [
                                 'statusCounts' => ['pending' => 12, 'preparing' => 8, 'ready_for_pickup' => 5, 'out_for_delivery' => 3, 'completed' => 100, 'cancelled' => 2],
                                 'orders' => array_slice($orders, 0, 5), 'weeks' => [1 => '2800.00', 2 => '4000.00', 3 => '3100.00', 4 => '4400.00', 5 => '0.00']],
     'admin/orders'          => ['orders' => array_map(fn ($o) => $o + ['actions' => order_next_statuses($o, 'admin')], $orders), 'statusFilter' => null, 'paymentFilter' => null,
-                                'openId' => 1042, 'counts' => ['pending' => 1, 'preparing' => 1, 'ready_for_pickup' => 1, 'out_for_delivery' => 1, 'completed' => 1, 'cancelled' => 1], 'unpaidCount' => 4],
+                                'openId' => 1042, 'counts' => ['pending' => 1, 'preparing' => 1, 'ready_for_pickup' => 1, 'out_for_delivery' => 1, 'completed' => 1, 'cancelled' => 1], 'unpaidCount' => 4, 'refundDueCount' => 1],
     'admin/inventory'       => ['products' => $products, 'categories' => $categories, 'q' => '',
                                 'form' => ['open' => !empty($_GET['form']), 'product' => null, 'errors' => [], 'old' => []]],
     'admin/categories'      => ['categories' => array_map(fn ($c) => $c + ['product_count' => 3], $categories), 'errors' => [], 'old' => ['name' => '']],

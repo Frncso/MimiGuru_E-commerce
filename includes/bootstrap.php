@@ -12,7 +12,7 @@ function config(string $key, $default = null)
     return $GLOBALS['app_config'][$key] ?? $default;
 }
 
-// which folder the site is in, ex. '/MimiGuru' on xampp, '' on render
+// which folder the site is in, ex. '/MimiGuru' on xampp, '' on render and vercel
 // compares the project folder with apache's htdocs folder
 function detect_base_url(): string
 {
@@ -30,6 +30,7 @@ function detect_base_url(): string
 }
 
 $baseUrl = $GLOBALS['app_config']['BASE_URL'];
+// BASE_URL=/ means the site is at the top of the domain (vercel)
 $GLOBALS['app_config']['BASE_URL'] = ($baseUrl === null || $baseUrl === '') ? detect_base_url() : rtrim($baseUrl, '/');
 
 function is_local(): bool
@@ -41,25 +42,16 @@ error_reporting(E_ALL);
 ini_set('display_errors', is_local() ? '1' : '0');
 date_default_timezone_set('Asia/Manila');
 
-// render runs behind https so we check the forwarded header too
+// render/vercel run behind https so we check the forwarded header too
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-
-session_set_cookie_params([
-    'lifetime' => 0,
-    'path'     => (config('BASE_URL') ?: '') . '/',
-    'httponly' => true,
-    'secure'   => $https,
-    'samesite' => 'Lax',
-]);
-session_name('mimiguru_session');
-session_start();
 
 require APP_ROOT . '/includes/helpers.php';
 require APP_ROOT . '/includes/validation.php';
 require APP_ROOT . '/includes/db.php';
-require APP_ROOT . '/includes/order_status.php';
+require APP_ROOT . '/includes/states.php';
 require APP_ROOT . '/includes/storage.php';
+require APP_ROOT . '/includes/session.php';
 
 // all the sql functions
 foreach (glob(APP_ROOT . '/includes/repo/*.php') as $repoFile) {
@@ -80,3 +72,6 @@ set_exception_handler(function (Throwable $e): void {
         : 'Something went wrong on our side. Please try again in a moment.';
     render('errors/error', ['code' => 500, 'message' => $message]);
 });
+
+// after the exception handler, so a database hiccup while loading the session shows the error page
+session_boot($https);

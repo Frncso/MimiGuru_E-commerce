@@ -575,6 +575,166 @@
 .site-footer a { color: var(--mimi-rustic-thicket); }
 .footer-about { max-width: 46ch; }
 
+/* ---------- states (includes/states.php) ---------- */
+/* stock: in / low / out */
+.stock-tag { position: absolute; top: 0.55rem; left: 0.55rem; z-index: 1; font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; box-shadow: 0 4px 10px rgba(43, 40, 20, 0.15); }
+.stock-tag[data-state="low"] { background: var(--mimi-butternut-blaze); color: #2b2814; }
+.stock-tag[data-state="out"] { background: #2b2814; color: #fff; }
+.shop-card-img { position: relative; }
+.shop-card[data-state="out"] .shop-card-img img { filter: grayscale(0.7); opacity: 0.75; }
+.stock-note { font-size: 0.9rem; color: var(--bs-secondary-color); }
+.stock-note[data-state="low"] { color: var(--mimi-harvest-gold); font-weight: 600; }
+.stock-note[data-state="out"] { color: #b3261e; font-weight: 600; }
+/* payment: paid / unpaid / refund / muted */
+.pay-refund { background: #fde7c2; color: #7a4b00; }
+.pay-muted { background: #ebe8df; color: #6b6650; }
+.pay-note.pay-paid, .pay-note.pay-unpaid, .pay-note.pay-refund, .pay-note.pay-muted { background: none; font-weight: 600; }
+.pay-note.pay-paid { color: #2f5d1e; }
+.pay-note.pay-unpaid { color: var(--mimi-harvest-gold); }
+.pay-note.pay-refund { color: #7a4b00; }
+.pay-note.pay-muted { color: var(--bs-secondary-color); }
+.filter-pill--alert { border-color: #c98a1a; color: #7a4b00; }
+.filter-pill--alert.active { background: #c98a1a; color: #fff; }
+
+/* ---------- design language: stitches ---------- */
+/* a crochet stitch is the one motif we repeat: dashed focus rings, stitched underlines, stitched rules.
+   --stitch is a dashed line in the current text color */
+:root {
+    --stitch: repeating-linear-gradient(90deg, currentColor 0 7px, transparent 7px 12px);
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+::selection { background: rgba(230, 175, 72, 0.45); color: #2b2814; }
+html { accent-color: var(--mimi-rustic-thicket); scroll-padding-top: 110px; }
+a:focus-visible, button:focus-visible, .btn:focus-visible, [tabindex]:focus-visible, summary:focus-visible {
+    outline: 2px dashed var(--mimi-butternut-blaze); outline-offset: 3px; box-shadow: none;
+}
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 2000; background: var(--mimi-rustic-thicket); color: #fff; padding: 0.6rem 1rem; border-radius: 0.6rem; text-decoration: none; }
+.skip-link:focus { top: 1rem; }
+
+.section-title { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; letter-spacing: -0.03em; color: var(--mimi-rustic-thicket); display: inline-block; padding-bottom: 0.45rem; position: relative; }
+.section-title::after { content: ""; position: absolute; left: 0; bottom: 0; width: 4.5rem; height: 3px; background: var(--stitch); color: var(--mimi-butternut-blaze); }
+
+/* nav links get a stitched underline that sews itself in on hover */
+.nav-pill .nav-link::after { content: ""; position: absolute; left: 0.9rem; right: 0.9rem; bottom: 0.15rem; height: 2px; background: var(--stitch); color: var(--mimi-butternut-blaze); transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease-out); }
+.nav-pill .nav-link:hover::after { transform: scaleX(1); }
+.nav-pill .nav-link.active::after { display: none; }
+
+.site-footer { border-top: 0 !important; position: relative; }
+.site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--stitch); color: var(--mimi-sand-dark); }
+
+/* cards lift a little when you point at them */
+.product-card, .shop-card, .stat-card, .address-card { transition: transform 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out); }
+.product-card img, .shop-card-img img { transition: transform 0.5s var(--ease-out), filter 0.3s; }
+.shop-card-img { overflow: hidden; }
+.product-card:hover, .shop-card:hover { transform: translateY(-4px); }
+.product-card:hover img, .shop-card:hover .shop-card-img img { transform: scale(1.05); }
+a.stat-card:hover, .stat-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(82, 78, 38, 0.12); }
+
+/* buttons press in, and show what they're doing (data-state from app.js: busy, done) */
+.btn, .cart-mini, .track-btn, .filter-pill, .icon-btn, .choice-card, .profile-tab, .admin-link { transition: transform 0.15s var(--ease-out), background-color 0.2s, color 0.2s, box-shadow 0.2s, border-color 0.2s; }
+.btn:active, .cart-mini:active, .track-btn:active, .filter-pill:active, .icon-btn:active { transform: scale(0.96); }
+.choice-card:has(input:checked) { box-shadow: 0 8px 20px rgba(43, 40, 20, 0.18); }
+[data-state="busy"] { position: relative; pointer-events: none; color: transparent !important; }
+[data-state="busy"] > * { visibility: hidden; }
+[data-state="busy"]::after { content: ""; position: absolute; inset: 0; margin: auto; width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid currentColor; border-color: rgba(255, 255, 255, 0.9) rgba(255, 255, 255, 0.9) rgba(255, 255, 255, 0.9) transparent; animation: spin 0.7s linear infinite; }
+.btn-light[data-state="busy"]::after, .cart-mini[data-state="busy"]::after, .track-btn[data-state="busy"]::after, .btn-admin-outline[data-state="busy"]::after, .btn-outline-primary[data-state="busy"]::after { border-color: var(--mimi-rustic-thicket) var(--mimi-rustic-thicket) var(--mimi-rustic-thicket) transparent; }
+.cart-mini[data-state="done"], .btn[data-state="done"] { background: #b0b532; border-color: #b0b532; color: #fff; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* cart badge hops when something lands in the cart */
+.count-dot.is-bumping { animation: bump 0.5s var(--ease-spring); }
+.icon-btn.is-wiggling { animation: wiggle 0.55s var(--ease-out); }
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 50% { transform: rotate(9deg); } 75% { transform: rotate(-4deg); } }
+
+/* toasts (views/_flashes.php) */
+.toast-stack { position: fixed; top: 96px; right: 1rem; z-index: 1090; display: grid; gap: 0.6rem; width: min(380px, calc(100vw - 2rem)); pointer-events: none; }
+.admin-body .toast-stack { top: 104px; }
+.mimi-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 0.7rem; background: #fff; color: #2b2814; border-radius: 0.9rem; padding: 0.85rem 0.9rem 0.85rem 1rem; box-shadow: 0 14px 34px rgba(43, 40, 20, 0.18); border-left: 5px solid var(--mimi-rustic-thicket); font-size: 0.95rem; line-height: 1.35; }
+.mimi-toast > .bi { font-size: 1.2rem; line-height: 1.1; color: var(--mimi-rustic-thicket); }
+.mimi-toast > span { flex: 1; }
+.mimi-toast[data-state="success"] { border-left-color: #b0b532; }
+.mimi-toast[data-state="success"] > .bi { color: #7d8020; }
+.mimi-toast[data-state="error"] { border-left-color: #d93025; }
+.mimi-toast[data-state="error"] > .bi { color: #d93025; }
+.mimi-toast[data-state="warning"], .mimi-toast[data-state="info"] { border-left-color: var(--mimi-butternut-blaze); }
+.mimi-toast[data-state="warning"] > .bi, .mimi-toast[data-state="info"] > .bi { color: var(--mimi-harvest-gold); }
+.mimi-toast-close { border: 0; background: none; color: #8a876f; padding: 0 0.2rem; font-size: 0.9rem; }
+.mimi-toast.is-leaving { opacity: 0; transform: translateX(110%); transition: opacity 0.3s, transform 0.35s var(--ease-out); }
+
+/* order tracker: the thread between steps fills up to where the order is */
+.tracker-step:not(:last-child)::after { background: rgba(255, 255, 255, 0.35); }
+.tracker-step:not(:last-child)::before { content: ""; position: absolute; top: 1.25rem; left: 50%; width: 100%; height: 3px; background: var(--mimi-butternut-blaze); transform: scaleX(0); transform-origin: left; z-index: 1; }
+.tracker-step.is-done:not(:last-child)::before { transform: scaleX(1); }
+.tracker-dot { z-index: 2; }
+@media (max-width: 767.98px) { .tracker-step:not(:last-child)::before { top: 1rem; } }
+
+/* admin order details open smoothly */
+.order-detail:not(.d-none) .order-detail-box { animation: drop-in 0.3s var(--ease-out); }
+.admin-link { position: relative; }
+.admin-link:not(.active):hover { transform: translateX(4px); }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* pop-ups land with a little bounce */
+.modal.fade .modal-dialog { transform: translateY(24px) scale(0.97); transition: transform 0.4s var(--ease-spring), opacity 0.2s; }
+.modal.show .modal-dialog { transform: none; }
+
+/* ---------- motion that plays by itself ---------- */
+/* only for people who haven't asked their device for less motion */
+@media (prefers-reduced-motion: no-preference) {
+    /* moving between pages cross-fades instead of flashing white (chrome, edge, safari 18+) */
+    @view-transition { navigation: auto; }
+    .site-header { view-transition-name: site-header; }
+    .admin-side { view-transition-name: admin-side; }
+    .admin-top { view-transition-name: admin-top; }
+    ::view-transition-old(root) { animation: 0.18s ease-in both vt-out; }
+    ::view-transition-new(root) { animation: 0.32s var(--ease-out) both vt-in; }
+    @keyframes vt-out { to { opacity: 0; } }
+    @keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+
+    /* home hero: the one big entrance. bear waves in, the yarn ball rolls in, the words follow */
+    [data-intro] .hero-bear { animation: bear-in 0.9s var(--ease-spring) both; transform-origin: 50% 90%; }
+    [data-intro] .hero-panel { animation: panel-in 0.7s var(--ease-out) 0.1s both; }
+    [data-intro] .hero-yarn { animation: yarn-roll 1.1s var(--ease-out) 0.35s both; }
+    [data-intro] .hero-tagline, [data-intro] .hero-title, [data-intro] .hero-copy, [data-intro] .hero-cta { animation: rise 0.6s var(--ease-out) both; }
+    [data-intro] .hero-tagline { animation-delay: 0.3s; }
+    [data-intro] .hero-title { animation-delay: 0.4s; }
+    [data-intro] .hero-copy { animation-delay: 0.5s; }
+    [data-intro] .hero-cta { animation-delay: 0.65s; }
+    @keyframes bear-in { from { opacity: 0; transform: translateY(60px) rotate(-8deg) scale(0.92); } }
+    @keyframes panel-in { from { opacity: 0; transform: scale(0.96); } }
+    @keyframes yarn-roll { from { opacity: 0; translate: 180px 0; rotate: 320deg; } }
+    @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+    /* product grids: cards come in one after another as they scroll into view (app.js adds .is-in) */
+    .has-motion [data-reveal-group] > * { opacity: 0; transform: translateY(18px); transition: opacity 0.5s var(--ease-out), transform 0.6s var(--ease-out); }
+    .has-motion [data-reveal-group] > .is-in { opacity: 1; transform: none; }
+
+    /* tracker thread sews itself, the step in progress breathes */
+    .tracker-step.is-done:not(:last-child)::before { animation: sew 0.6s var(--ease-out) both; }
+    .tracker-step:nth-child(2)::before { animation-delay: 0.35s !important; }
+    .tracker-step:nth-child(3)::before { animation-delay: 0.7s !important; }
+    .tracker-step.is-done .tracker-dot i { animation: pop 0.45s var(--ease-spring) both; }
+    .tracker-step:nth-child(2) .tracker-dot i { animation-delay: 0.35s; }
+    .tracker-step:nth-child(3) .tracker-dot i { animation-delay: 0.7s; }
+    .tracker-step:nth-child(4) .tracker-dot i { animation-delay: 1.05s; }
+    .tracker-step.is-now .tracker-dot { animation: breathe 2.4s ease-in-out 1s infinite; }
+    @keyframes sew { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes pop { from { transform: scale(0); } }
+    @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(230, 175, 72, 0.55); } 50% { box-shadow: 0 0 0 10px rgba(230, 175, 72, 0); } }
+
+    /* admin charts grow in (app.js staggers them) */
+    .status-bar span { animation: grow-x 0.8s var(--ease-out) both; transform-origin: left; }
+    .week-bar span, .sales-plot .day span { animation: grow-y 0.7s var(--ease-out) both; transform-origin: bottom; }
+    @keyframes grow-x { from { transform: scaleX(0); } }
+    @keyframes grow-y { from { transform: scaleY(0); } }
+
+    .mimi-toast { animation: toast-in 0.45s var(--ease-spring) both; }
+    @keyframes toast-in { from { opacity: 0; transform: translateX(40px) scale(0.96); } }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
     .modal.fade .modal-dialog { transition: none; }
 }

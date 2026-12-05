@@ -36,7 +36,7 @@ $action = $p ? url('admin/inventory/' . (int) $p['id'] . '/edit') : url('admin/i
                 <?php foreach ($products as $row): ?>
                     <?php
                     $archived = !$row['is_active'];
-                    $low = (int) $row['stock'] <= LOW_STOCK_AT;
+                    $low = stock_state((int) $row['stock']) !== 'in';
                     $json = json_encode([
                         'id' => (int) $row['id'], 'name' => $row['name'], 'description' => $row['description'],
                         'price' => (float) $row['price'], 'stock' => (int) $row['stock'], 'category_id' => $row['category_id'],

@@ -2,7 +2,8 @@
 // orders, order_items, order_status_log
 //
 // order row: id, user_id, status, fulfillment, payment_method, payment_ref, recipient_name, phone,
-//            address_text, delivery_notes, total, placed_at, status_changed_at, completed_at
+//            address_text, delivery_notes, total, payment_status, paid_at, placed_at, status_changed_at, completed_at
+// the allowed statuses and moves are in includes/states.php
 // admin rows also have: customer_username, customer_name, customer_email, customer_phone
 // 'items' => [[product_id, product_name, unit_price, qty, line_total, buyer_note], ...]
 
@@ -71,7 +72,8 @@ function order_find(int $orderId): ?array
 }
 
 // admin orders page, newest first. $status null = all
-// $payment 'unpaid' = only orders still waiting for the owner to confirm the money (not cancelled)
+// $payment 'unpaid' = still waiting for the owner to confirm the money (not cancelled)
+// $payment 'refund_due' = cancelled after it was paid, so the owner owes the buyer
 function orders_admin_list(?string $status = null, int $limit = 100, ?string $payment = null): array
 {
     $where = [];
@@ -82,24 +84,24 @@ function orders_admin_list(?string $status = null, int $limit = 100, ?string $pa
     }
     if ($payment === 'unpaid') {
         $where[] = "payment_status = 'unpaid' AND status <> 'cancelled'";
+    } elseif ($payment === 'refund_due') {
+        $where[] = "payment_status = 'paid' AND status = 'cancelled'";
     }
     $sql = 'SELECT * FROM v_orders_admin' . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
          . ' ORDER BY placed_at DESC, id DESC LIMIT :limit';
     return orders_attach_items(db_all($sql, $params));
 }
 
-// controller already checked order_can_transition(). then just:
-// select order_set_status(:id, :from, :to, :actor_id, :role)   role = 'admin' or 'customer'
+// controller already checked order_can_transition(). $role is 'admin' or 'customer' (who pressed the button)
 // false = someone changed it first. the triggers log it and restock cancelled orders
-// $actorId null = system
-function order_set_status(int $orderId, string $from, string $to, ?int $actorId): bool
+function order_set_status(int $orderId, string $from, string $to, int $actorId, string $role): bool
 {
     return (bool) db_value('SELECT order_set_status(:id, :from, :to, :actor, :role)', [
         'id'    => $orderId,
         'from'  => $from,
         'to'    => $to,
         'actor' => $actorId,
-        'role'  => $actorId !== null && is_admin(users_find($actorId)) ? 'admin' : 'customer',
+        'role'  => $role,
     ]);
 }
 
@@ -143,16 +145,26 @@ function orders_attach_items(array $orders): array
 function orders_waiting_on_buyer(int $userId): int
 {
     return (int) db_value(
-        "SELECT count(*) FROM orders WHERE user_id = :user AND status IN ('ready_for_pickup', 'out_for_delivery')",
-        ['user' => $userId]
+        'SELECT count(*) FROM orders WHERE user_id = :user AND status = ANY(:statuses::text[])',
+        ['user' => $userId, 'statuses' => '{' . implode(',', ORDER_WAITING_ON_BUYER) . '}']
     );
 }
 
-// owner checked their e-wallet: 'paid' or 'unpaid'. false = order not found
-function order_set_payment(int $orderId, bool $paid): bool
+// owner checked their e-wallet: $from -> $to ('unpaid', 'paid', 'refunded')
+// controller already checked order_payment_moves(). false = it wasn't $from anymore (double click, other tab)
+// paid_at keeps the day the money came in, even after a refund
+function order_set_payment(int $orderId, string $from, string $to): bool
 {
     return db_exec(
-        "UPDATE orders SET payment_status = :status, paid_at = CASE WHEN :paid THEN now() END WHERE id = :id",
-        ['id' => $orderId, 'status' => $paid ? 'paid' : 'unpaid', 'paid' => $paid ? 'true' : 'false']
+        "UPDATE orders SET payment_status = :to,
+                paid_at = CASE CAST(:to_again AS text) WHEN 'paid' THEN now() WHEN 'unpaid' THEN NULL ELSE paid_at END
+          WHERE id = :id AND payment_status = :from",
+        ['id' => $orderId, 'from' => $from, 'to' => $to, 'to_again' => $to]
     ) > 0;
+}
+
+// cancelled orders the owner was already paid for (they owe the buyer a refund)
+function orders_refund_due_count(): int
+{
+    return (int) db_value("SELECT count(*) FROM orders WHERE payment_status = 'paid' AND status = 'cancelled'");
 }

@@ -1,6 +1,33 @@
 # Deploying
 
-## Render (free web service)
+## Vercel (what we use now)
+
+Vercel runs our PHP with the community `vercel-php` runtime (PHP 8.3, has pdo_pgsql). Every request except `/assets/*` goes to `api/index.php`, which picks the right page file (same routes as `.htaccess`, new pretty url? add it to both). Settings are in `vercel.json`, files Vercel shouldn't upload are in `.vercelignore`.
+
+Things to know:
+
+- **No sleeping**, unlike Render. First visit after a while is still a bit slow (cold start), about a second.
+- **Every request can land on a fresh server.** So logins live in the database (`SESSION_STORE=database`, table `app_sessions` from `sql/11_states.sql`), and photos go to Supabase Storage. Nothing gets saved to the server's disk.
+- Region `sin1` (Singapore), same place as our Supabase, so the database is close.
+- Use the Supabase **Session pooler** (port 5432), not the Transaction pooler (6543). The transaction one breaks `SET TIME ZONE` and prepared statements.
+
+### Already done (Dec 5)
+
+- Vercel project `mimiguru` in the `mimi-guru` team, region sin1
+- Env vars that aren't secret: `APP_ENV=production`, `SESSION_STORE=database`, `BASE_URL=/`, `DB_PORT=5432`, `DB_NAME=postgres`, `DB_USER`, `DB_SSLMODE=require`, `SUPABASE_URL`
+- `sql/11_states.sql` ran on Supabase
+
+### Still to do (Ezekiel)
+
+1. Vercel → project `mimiguru` → Settings → Git → connect `Frncso/MimiGuru_E-commerce` (the Vercel GitHub app needs access to the repo first).
+2. Settings → Environment Variables, add as **Sensitive**: `DB_HOST` (Supabase → Connect → Session pooler host), `DB_PASS`, `SUPABASE_SECRET_KEY`. Optional: `STORE_QR_URL`, `PICKUP_ADDRESS`.
+3. Settings → Deployment Protection: Vercel turns on "Vercel Authentication" by default, so only team members can open the site. Turn it off for production if buyers should see it.
+4. Push to `main`. Open `https://<project>.vercel.app/health.php`, it should say `"database": "ok …"`.
+5. Log in as the owner. Change the owner password right away, the starting one is in `sql/08_seed.sql` on GitHub.
+
+After that, every push to `main` deploys by itself.
+
+## Render (old plan, still works)
 
 We use Render because it can connect to Supabase (InfinityFree can't, people on their forum say Postgres connections get blocked). It builds from our `Dockerfile`, gives us https, and redeploys every time we merge into `main`.
 

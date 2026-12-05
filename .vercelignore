@@ -1,0 +1,12 @@
+# never upload these to vercel
+config.local.php
+.env
+.mcp.json
+.claude
+assets/uploads
+dev
+docs
+sql
+Dockerfile
+.dockerignore
+*.md
