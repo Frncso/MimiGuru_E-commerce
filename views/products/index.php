@@ -21,9 +21,9 @@ $isFiltered = ($filters['q'] ?? '') !== '' || !empty($filters['category_id']);
             </div>
         </div>
         <div class="shop-hero-bears" aria-hidden="true">
-            <img src="<?= asset('img/brand/bear-watermelon-hat.png') ?>" alt="">
-            <img src="<?= asset('img/brand/bear-frog-hat.png') ?>" alt="">
-            <img src="<?= asset('img/brand/bear-lemon-hat.png') ?>" alt="">
+            <img src="<?= asset('img/brand/bear-watermelon-hat.webp') ?>" alt="" width="452" height="700">
+            <img src="<?= asset('img/brand/bear-frog-hat.webp') ?>" alt="" width="478" height="822">
+            <img src="<?= asset('img/brand/bear-lemon-hat.webp') ?>" alt="" width="419" height="690">
         </div>
     </section>
 
@@ -61,7 +61,7 @@ $isFiltered = ($filters['q'] ?? '') !== '' || !empty($filters['category_id']);
 
     <?php if (!$products): ?>
         <div class="shop-empty text-center py-5">
-            <img src="<?= asset('img/brand/bear-hello.png') ?>" alt="" width="120">
+            <img src="<?= asset('img/brand/bear-hello.webp') ?>" alt="" width="120">
             <?php if ($isFiltered): ?>
                 <h2 class="h4 mt-3">No products match that</h2>
                 <p class="text-body-secondary mb-3">Try another word or category.</p>

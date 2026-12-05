@@ -19,7 +19,7 @@ $inStock = (int) $product['stock'] > 0;
         </div>
         <div class="col-md-7">
             <p class="small text-body-secondary mb-1" data-fill="category"><?= e($product['category_name'] ?? 'MimiGuru Crafts') ?></p>
-            <h2 class="product-title mb-2" data-fill="name"><?= e($product['name']) ?></h2>
+            <<?= $inModal ? 'h2' : 'h1' ?> class="product-title mb-2" data-fill="name"><?= e($product['name']) ?></<?= $inModal ? 'h2' : 'h1' ?>>
             <p class="mb-2 product-desc" data-fill="description"><?= e($product['description']) ?></p>
             <p class="product-price mb-1" data-fill="price"><?= money($product['price']) ?></p>
             <p class="stock-note mb-3" data-fill="stock" data-state="<?= e(stock_state((int) $product['stock'])) ?>">

@@ -28,6 +28,7 @@ end $$;
 \ir 09_test_data.sql
 \ir 10_admin.sql
 \ir 11_states.sql
+\ir 12_login_attempts.sql
 
 \echo 'Done. Tables:'
 select count(*) as tables from information_schema.tables where table_schema = 'public' and table_type = 'BASE TABLE';

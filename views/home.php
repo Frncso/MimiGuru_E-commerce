@@ -3,14 +3,14 @@
     <div class="container">
         <div class="row align-items-center g-4">
             <div class="col-lg-4 d-none d-lg-block text-center">
-                <img class="hero-bear" src="<?= asset('img/brand/bear-hello.png') ?>" alt="Mimi, the MimiGuru bear">
+                <img class="hero-bear" src="<?= asset('img/brand/bear-hello.webp') ?>" alt="Mimi, the MimiGuru bear" width="444" height="659" fetchpriority="high">
             </div>
             <div class="col-lg-8">
                 <div class="hero-panel p-4 p-md-5 pe-md-0">
                     <p class="hero-tagline">Make it come to life</p>
                     <h1 class="hero-title">MimiGuru<br>Crafts</h1>
                     <p class="hero-copy">a small handmade crochet business offering thoughtfully crafted and custom products for everyday use and gifts.</p>
-                    <img class="hero-yarn" src="<?= asset('img/brand/yarn-ball.png') ?>" alt="">
+                    <img class="hero-yarn" src="<?= asset('img/brand/yarn-ball.webp') ?>" alt="" width="294" height="280">
                 </div>
                 <a class="btn btn-primary rounded-pill hero-cta mt-3" href="<?= url('products') ?>">View Products</a>
             </div>

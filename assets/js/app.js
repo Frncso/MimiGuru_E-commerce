@@ -96,7 +96,41 @@
         preview.src = URL.createObjectURL(event.target.files[0]);
         preview.hidden = false;
         box.querySelector('[data-upload-name]').textContent = event.target.files[0].name;
+        shrinkPhoto(event.target);
     });
+
+    // phone photos are often 3-8 MB but the server only takes 2 MB, so big ones get made smaller here first.
+    // if anything goes wrong the original file stays and the server still checks the size
+    function shrinkPhoto(input) {
+        var file = input.files[0];
+        var maxSide = 1600;
+        if (!window.DataTransfer || !/^image\/(jpeg|png|webp)$/.test(file.type)) return;
+        var submit = input.form.querySelector('[type="submit"]');
+        var img = new Image();
+        img.onload = function () {
+            URL.revokeObjectURL(img.src);
+            if (file.size <= 1.5 * 1024 * 1024 && img.width <= maxSide && img.height <= maxSide) return;
+            var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fff'; // jpg has no see-through parts, so fill them white
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            if (submit) submit.disabled = true;
+            canvas.toBlob(function (blob) {
+                if (submit) submit.disabled = false;
+                if (!blob || blob.size >= file.size || input.files[0] !== file) return;
+                var name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                var list = new DataTransfer();
+                list.items.add(new File([blob], name, { type: 'image/jpeg' }));
+                input.files = list.files;
+            }, 'image/jpeg', 0.85);
+        };
+        img.onerror = function () { URL.revokeObjectURL(img.src); };
+        img.src = URL.createObjectURL(file);
+    }
 
     // a pop-up that should be open when the page loads (ex. the product form came back with errors)
     document.addEventListener('DOMContentLoaded', function () {

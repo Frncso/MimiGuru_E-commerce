@@ -1,0 +1,11 @@
+# shop pages are fine to show on google, the account and admin pages aren't
+User-agent: *
+Disallow: /admin
+Disallow: /actions/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /orders
+Disallow: /profile
+
+# new domain? change this line and the urls in sitemap.xml
+Sitemap: https://mimiguru-ecommerce.vercel.app/sitemap.xml

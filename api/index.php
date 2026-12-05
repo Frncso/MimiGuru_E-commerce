@@ -29,6 +29,12 @@ foreach ($routes as $pattern => $to) {
 [$file, $query] = array_pad(explode('?', (string) $target, 2), 2, '');
 $file = $file === '' ? '' : $root . '/' . $file;
 
+// missing files like /favicon.ico get a plain 404, no need to open the database for those
+if ($target === null && preg_match('#\.(ico|png|jpe?g|gif|svg|webp|css|js|map|txt|xml|json)$#i', $path)) {
+    http_response_code(404);
+    exit;
+}
+
 // never run config files or anything outside the page folders
 if ($file === '' || !is_file($file) || preg_match('#^config|/(includes|views|sql|dev|docs|api)/#', substr($file, strlen($root) + 1) . '/')) {
     require $root . '/includes/bootstrap.php';

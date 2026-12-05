@@ -101,6 +101,13 @@
 .icon-btn.avatar:hover { background: #434020; color: #fff; }
 .count-dot { position: absolute; top: 2px; right: 0; font-size: 0.65rem; line-height: 1; padding: 0.25em 0.45em; border-radius: 999px; background: #e53935; color: #fff; font-weight: 600; }
 
+/* small laptops: the full nav is open but there's less room, so tighten it to keep it on 1 line */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .nav-pill { gap: 0.35rem; }
+    .nav-pill .nav-link { font-size: 0.98rem; padding: 0.3rem 0.65rem; }
+    .nav-search { flex-basis: 170px; }
+}
+
 @media (max-width: 991.98px) {
     .nav-pill { border-radius: 1.2rem; padding: 0.6rem; margin-top: 0.75rem; }
     .nav-search { max-width: none; flex-basis: 100%; }
@@ -116,7 +123,7 @@
 @media (min-width: 768px) {
     .hero-panel > :not(.hero-yarn) { margin-right: calc(clamp(180px, 27vw, 360px) - 3.5rem); }
 }
-.hero-yarn { position: absolute; right: -2.5rem; top: 50%; transform: translateY(-50%); width: clamp(180px, 27vw, 360px); pointer-events: none; }
+.hero-yarn { position: absolute; right: -2.5rem; top: 50%; transform: translateY(-50%); width: clamp(180px, 27vw, 360px); pointer-events: none; height: auto; }
 .hero-cta { font-size: 1.6rem; padding: 0.55rem 1.8rem; }
 @media (max-width: 767.98px) {
     .hero-yarn { position: static; transform: none; width: 140px; display: block; margin: 1rem 0 0 auto; }

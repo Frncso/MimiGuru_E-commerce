@@ -10,6 +10,7 @@ $filters = [
 
 render('products/index', [
     'title'      => 'Products · MimiGuru Crafts',
+    'description' => 'Shop handmade crochet from MimiGuru Crafts: plushies, bags, hats, keychains and flowers. Pick up or have it delivered.',
     'products'   => products_list($filters),
     'categories' => categories_all(),
     'filters'    => $filters,

@@ -13,6 +13,14 @@ function url(string $path = ''): string
     return config('BASE_URL') . '/' . ltrim($path, '/');
 }
 
+// full address with https://host in front, for link previews (facebook needs the whole url)
+function site_url(string $path = ''): string
+{
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url($path);
+}
+
 // css/js links, the ?v= part stops the browser from using an old cached file
 function asset(string $path): string
 {

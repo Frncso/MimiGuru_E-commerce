@@ -8,7 +8,7 @@ $itemCount = array_sum(array_column($items, 'qty'));
 
     <?php if (!$items): ?>
         <div class="cart-box text-center py-5">
-            <img src="<?= asset('img/brand/bear-notes.png') ?>" alt="" width="150">
+            <img src="<?= asset('img/brand/bear-notes.webp') ?>" alt="" width="150">
             <h2 class="h4 mt-3">Your cart is empty</h2>
             <p class="text-body-secondary">Add something cozy and it'll show up here.</p>
             <a class="btn btn-primary rounded-pill px-4" href="<?= url('products') ?>">Browse products</a>

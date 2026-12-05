@@ -10,5 +10,9 @@ if (!$product) {
 
 render('products/show', [
     'title'   => $product['name'] . ' · MimiGuru Crafts',
+    // shows under the link on google and facebook
+    'description' => trim((string) $product['description']) !== ''
+        ? mb_strimwidth(trim((string) $product['description']), 0, 160, '...')
+        : 'Handmade ' . $product['name'] . ' from MimiGuru Crafts, ' . money($product['price']) . '.',
     'product' => $product,
 ]);

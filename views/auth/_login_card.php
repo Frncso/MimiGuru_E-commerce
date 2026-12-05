@@ -8,10 +8,11 @@ $nextQuery = $authNext !== '' ? '?next=' . urlencode($authNext) : '';
         <button type="button" class="auth-close" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
     <?php endif; ?>
     <div class="auth-art" aria-hidden="true">
-        <img src="<?= asset('img/brand/bear-thumbs-up.png') ?>" alt="">
+        <img src="<?= asset('img/brand/bear-thumbs-up.webp') ?>" alt="" width="405" height="567"<?= $inModal ? ' loading="lazy" decoding="async"' : '' ?>>
     </div>
     <div class="auth-form">
-        <h1 class="auth-title">WELCOME!</h1>
+        <?php // the pop-up sits on top of another page that has its own h1 ?>
+        <<?= $inModal ? 'h2' : 'h1' ?> class="auth-title">WELCOME!</<?= $inModal ? 'h2' : 'h1' ?>>
         <p class="auth-sub text-center mb-4">sign in to continue</p>
 
         <?php if (isset($authErrors['form'])): ?>

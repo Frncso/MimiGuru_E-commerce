@@ -19,14 +19,21 @@ if (is_post()) {
         'password' => 'required|max:200',
     ]);
 
+    $ip = client_ip();
+    if (!$errors && login_is_locked(input('username'), $ip)) {
+        $errors['form'] = 'Too many wrong tries. Please wait ' . LOGIN_LOCK_MINUTES . ' minutes and try again.';
+    }
+
     if (!$errors) {
         $user = users_find_by_username(input('username'));
         // same message for wrong username and wrong password so people can't guess usernames
         if (!$user || !password_verify((string) $_POST['password'], $user['password_hash'])) {
+            login_record_failure(input('username'), $ip);
             $errors['form'] = 'Username or password is incorrect.';
         } elseif (!$user['is_active']) {
             $errors['form'] = 'This account has been deactivated. Contact MimiGuru Crafts for help.';
         } else {
+            login_clear_failures(input('username'), $ip);
             login_user($user);
             if (!is_admin($user) && guest_cart()) {
                 cart_merge_guest_into((int) $user['id']);

@@ -132,7 +132,7 @@ $action = $p ? url('admin/inventory/' . (int) $p['id'] . '/edit') : url('admin/i
                     <span data-upload-name><?= $p ? 'Upload a new photo (or keep this one)' : 'Upload photo' ?></span>
                 </label>
                 <input class="visually-hidden" id="pf-image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-labelledby="pf-image-label">
-                <div class="small mt-1 opacity-75">JPG, PNG or WebP, up to 2 MB.</div>
+                <div class="small mt-1 opacity-75">JPG, PNG or WebP. Big phone photos are made smaller for you.</div>
                 <?= field_error($errors, 'image') ?>
             </div>
 

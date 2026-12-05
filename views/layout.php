@@ -14,6 +14,8 @@ $here = strtok(current_path(), '?');
 $section = explode('/', trim($here, '/'))[0];
 // the login/register pages already show the form, so no pop-up there
 $showAuthPopups = !$navUser && !in_array($section, ['login', 'register'], true);
+// pages can pass 'description' to render(), everything else uses the shop blurb
+$description = $description ?? 'MimiGuru Crafts is a small handmade crochet business offering thoughtfully crafted and custom products for everyday use and gifts.';
 $navLinks = [
     ''         => 'Home',
     'products' => 'Products',
@@ -25,8 +27,20 @@ $navLinks = [
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="MimiGuru Crafts is a small handmade crochet business offering thoughtfully crafted and custom products for everyday use and gifts.">
+    <meta name="description" content="<?= e($description) ?>">
     <title><?= e($title) ?></title>
+    <link rel="icon" href="<?= asset('img/icons/favicon-32.png') ?>" type="image/png" sizes="32x32">
+    <link rel="apple-touch-icon" href="<?= asset('img/icons/apple-touch-icon.png') ?>">
+    <!-- link preview on facebook, messenger, etc -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="MimiGuru Crafts">
+    <meta property="og:title" content="<?= e($title) ?>">
+    <meta property="og:description" content="<?= e($description) ?>">
+    <meta property="og:url" content="<?= e(site_url(strtok(current_path(), '?'))) ?>">
+    <meta property="og:image" content="<?= e(site_url('assets/img/icons/og-image.jpg')) ?>">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,6 +49,7 @@ $navLinks = [
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
     <!-- lets app.css hide the product cards until they animate in (only when js runs and motion is ok) -->
+    <?php // changing this script line? its sha256 is in the CSP header in vercel.json and .htaccess, update it there too ?>
     <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('has-motion');</script>
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -42,7 +57,7 @@ $navLinks = [
 <header class="site-header bg-white shadow-sm sticky-top">
     <nav class="navbar navbar-expand-lg container py-2">
         <a class="brand me-3" href="<?= url('') ?>">
-            <img src="<?= asset('img/brand/yarn-ball.png') ?>" alt="">
+            <img src="<?= asset('img/brand/yarn-ball.webp') ?>" alt="" width="294" height="280">
             <span class="brand-word"><b>MimiGuru</b><small>CRAFTS</small></span>
         </a>
 
@@ -119,7 +134,7 @@ $navLinks = [
             <p class="fw-semibold mb-1">Message us</p>
             <ul class="list-inline mb-1">
                 <?php foreach (config('SOCIALS', []) as $name => $link): ?>
-                    <li class="list-inline-item"><a href="<?= e($link) ?>" target="_blank" rel="noopener"><?= e($name) ?></a></li>
+                    <li class="list-inline-item"><a href="<?= e($link) ?>" target="_blank" rel="noopener noreferrer"><?= e($name) ?></a></li>
                 <?php endforeach; ?>
             </ul>
             <p class="text-body-secondary mb-0">© <?= date('Y') ?> MimiGuru Crafts</p>

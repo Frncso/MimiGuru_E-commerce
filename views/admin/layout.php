@@ -29,6 +29,7 @@ $isActive = fn (string $path): bool => $path === 'admin' ? $section === 'admin' 
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?></title>
+    <link rel="icon" href="<?= asset('img/icons/favicon-32.png') ?>" type="image/png" sizes="32x32">
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,7 +44,7 @@ $isActive = fn (string $path): bool => $path === 'admin' ? $section === 'admin' 
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#adminSide" aria-label="Close menu"></button>
     </div>
     <a class="admin-brand" href="<?= url('admin/') ?>">
-        <img src="<?= asset('img/brand/yarn-ball.png') ?>" alt="">
+        <img src="<?= asset('img/brand/yarn-ball.webp') ?>" alt="" width="294" height="280">
         <b>MimiGuru</b>
         <small>CRAFTS</small>
     </a>

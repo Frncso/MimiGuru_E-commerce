@@ -9,7 +9,7 @@ $fid = fn (string $name) => $authId . '-' . $name;
         <button type="button" class="auth-close" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
     <?php endif; ?>
     <div class="auth-form">
-        <h1 class="auth-title">REGISTER</h1>
+        <<?= $inModal ? 'h2' : 'h1' ?> class="auth-title">REGISTER</<?= $inModal ? 'h2' : 'h1' ?>>
         <p class="auth-sub mb-4">Fill in the details below to get started.</p>
 
         <form method="post" action="<?= url('register') ?>" novalidate>
@@ -77,6 +77,6 @@ $fid = fn (string $name) => $authId . '-' . $name;
         </p>
     </div>
     <div class="auth-art" aria-hidden="true">
-        <img src="<?= asset('img/brand/bear-wave.png') ?>" alt="">
+        <img src="<?= asset('img/brand/bear-wave.webp') ?>" alt="" width="586" height="869"<?= $inModal ? ' loading="lazy" decoding="async"' : '' ?>>
     </div>
 </div>

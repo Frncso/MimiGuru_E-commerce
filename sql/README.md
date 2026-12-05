@@ -17,6 +17,7 @@ Run these in the Supabase SQL Editor, in order:
 | `09_test_data.sql` | **Local only.** More products, 6 test customers, an order in every status for `demo_buyer`, and about 45 past orders |
 | `10_admin.sql` | Dec 4: payment status (unpaid/paid) on orders, the new dashboard numbers, top products for the sales report. Safe to run more than once |
 | `11_states.sql` | Dec 5: `refunded` payment, the database checks payment moves too, and the `app_sessions` table for logins on Vercel. Safe to run more than once |
+| `12_login_attempts.sql` | Dec 5: wrong-password log so login slows down password guessing. Safe to run more than once |
 
 Supabase already has 01 to 08, 10 and 11. Don't run 01 to 08 there again, 01 wipes the data. 09 is for laptops only.
 **Supabase still needs 10:** paste `10_admin.sql` in the SQL Editor once (it doesn't touch existing data, except marking old completed orders as paid).

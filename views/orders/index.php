@@ -9,7 +9,7 @@
 
     <?php if (!$orders): ?>
         <div class="cart-box text-center py-5">
-            <img src="<?= asset('img/brand/bear-notes.png') ?>" alt="" width="150">
+            <img src="<?= asset('img/brand/bear-notes.webp') ?>" alt="" width="150">
             <h2 class="h4 mt-3">No orders yet</h2>
             <p class="text-body-secondary">When you place an order, you can follow it here, from pending to your doorstep.</p>
             <a class="btn btn-primary rounded-pill px-4" href="<?= url('products') ?>">Browse products</a>

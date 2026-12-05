@@ -6,6 +6,16 @@ DirectoryIndex index.php
     Require all denied
 </FilesMatch>
 
+# same safety headers as vercel.json
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    # report-only: the browser just warns in the console, nothing gets blocked (see docs/DEPLOY.md)
+    Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-5CIWUTU3zcZENBkn28Mhu7oSptoC6ftltlWai+Z5U1M='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 

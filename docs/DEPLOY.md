@@ -27,6 +27,14 @@ Things to know:
 
 After that, every push to `main` deploys by itself.
 
+`robots.txt` and `sitemap.xml` have the vercel.app address typed in. If we get our own domain, change it in both.
+
+`sql/12_login_attempts.sql` already ran on Supabase (Dec 5). Login locks after too many wrong passwords, see `docs/CONTRACTS.md`.
+
+**Content-Security-Policy** is in **report-only** mode (in `vercel.json` and `.htaccess`, keep them the same). It blocks nothing; the browser only writes a warning in the console (F12) when something breaks the rules. Once a week of real use shows no warnings, rename the header to `Content-Security-Policy` in both files to turn it on. Things to know:
+- The little inline script in `views/layout.php` `<head>` is allowed by its sha256. Change that line and the hash has to change too.
+- Loading something from a new site (another CDN, a font, an embed)? Add the site to the right part of the header first.
+
 ## Render (old plan, still works)
 
 We use Render because it can connect to Supabase (InfinityFree can't, people on their forum say Postgres connections get blocked). It builds from our `Dockerfile`, gives us https, and redeploys every time we merge into `main`.
